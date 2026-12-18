@@ -1,0 +1,149 @@
+"""Run one episode and compute metrics, independent of file and command-line I/O."""
+
+import numpy as np
+
+from .online import Controller, Offline
+from .world import World
+
+
+def episode(
+    c,
+    trace,
+    method,
+    agent=None,
+    selector=None,
+    provider=None,
+    training=False,
+    measured=False,
+    fused=False,
+):
+    w = World(c, trace)
+    rows = []
+    control = Controller(c, method, provider, selector, measured) if selector else None
+    tutor = Offline(c, provider, method == "mrlmn") if training and method != "ippo" else None
+    while w.slot <= c["slots"]:
+        mix = 0.0
+        guide = np.zeros(w.mask.shape)
+        if control:
+            guide, mix = control.advise(w)
+        if tutor:
+            guide = tutor.advise(w)
+            if fused and tutor.start is not None:
+                mix = float(
+                    c["planner"]["mix"] * np.exp(-(w.slot - tutor.start) / c["planner"]["decay"])
+                )
+        if training:
+            shape = w.potential(method == "mrlmn")
+        if method == "hover":
+            action = np.zeros(w.n, int)
+        elif method == "greedy":
+            action = w.greedy()
+        else:
+            action = agent.act(w, guide, mix, training)
+        row = w.step(action)
+        row.update(
+            mix=mix, active_from=control.active["start"] if control and control.active else None
+        )
+        rows.append(row)
+        if control:
+            control.observe(row)
+        if training:
+            done = w.slot > c["slots"]
+            reward = np.full(w.n, row["objective"])
+            if method == "energy":
+                after = np.zeros(w.n) if done else w.potential()
+                reward += c["learning"]["shaping"] * (c["learning"]["gamma"] * after - shape)
+            if method == "mrlmn":
+                reward += shape
+            agent.record(reward, done)
+    if control:
+        control.close(w, True)
+        if control.pending:
+            control.events.append(
+                {
+                    "kind": "response",
+                    "slot": c["slots"],
+                    "request": control.pending[0],
+                    "status": "unfinished",
+                    "valid": 0,
+                }
+            )
+    events = control.events if control else (tutor.events if tutor else [])
+    return rows, events
+
+
+def first_run(condition, start=0, k=3):
+    return next(
+        (i for i in range(start, len(condition) - k + 1) if condition[i : i + k].all()), None
+    )
+
+
+def metrics(rows, events, c):
+    def seq(name):
+        return np.asarray([r[name] for r in rows])
+
+    coverage = seq("coverage")
+
+    alive = seq("alive")
+    # 记录时隙初的状态以及最后一次扣费造成的失效。
+    last = alive[-1] & ((rows[-1]["energy_j"] - rows[-1]["used_j"]) > c["critical"])
+    live = np.vstack([alive, last])
+    first = np.flatnonzero(~live.all(1))
+    first = int(first[0]) if len(first) else None
+    fail = np.flatnonzero(~live[:, 0])
+    fail = int(fail[0]) if len(fail) else None
+    warning = np.flatnonzero(seq("risk")[:, 0] >= c["risk"]["critical"])
+    battery_warning = np.flatnonzero(seq("urgency")[:, 0] >= c["risk"]["critical"])
+    recovered = None
+    handover = None
+    lead = None
+    if fail is not None:
+        if len(warning) and warning[0] < fail:
+            lead = (fail - int(warning[0])) * c["dt"]
+        if fail >= 3:
+            handover = bool((seq("removed")[fail - 3 : fail, 0] >= 0.90).all())
+        ok = first_run(coverage >= 0.90, fail)
+        if ok is not None:
+            recovered = (ok - fail) * c["dt"]
+    below = first_run(coverage < 0.9)
+    requests = [e for e in events if e["kind"] in ("request", "teacher")]
+    responses = [e for e in events if e["kind"] == "response"]
+    times = [e["wall_seconds"] for e in requests if "wall_seconds" in e]
+    tokens = [e["tokens"] for e in requests]
+    return dict(
+        **{
+            key: seq(key).mean()
+            for key in (
+                "coverage",
+                "mbps",
+                "eta",
+                "objective",
+                "worst",
+                "bottleneck_mbps",
+                "peak_risk",
+            )
+        },
+        cost_j=seq("cost_j").sum(),
+        active_cost_j=seq("active_cost_j").sum(),
+        loss_boat_seconds=int(np.count_nonzero(seq("rates_bps") == 0)) * c["dt"],
+        first_failure_s=None if first is None else first * c["dt"],
+        lifetime_s=None if below is None else below * c["dt"],
+        u1_failure_s=None if fail is None else fail * c["dt"],
+        recovery_s=recovered,
+        recovery_censored=fail is not None and recovered is None,
+        handover=handover,
+        warning_lead_s=lead,
+        battery_lead_s=(fail - int(battery_warning[0])) * c["dt"]
+        if fail is not None and len(battery_warning) and battery_warning[0] < fail
+        else None,
+        risk_warning_slots=len(warning),
+        battery_warning_slots=len(battery_warning),
+        requests=len(requests),
+        invalid_responses=sum(not e["valid"] for e in responses),
+        timeouts=sum(e["status"] == "timeout" for e in responses),
+        selections=sum("choice" in e for e in responses),
+        updates=sum(e.get("td") is not None for e in events),
+        tokens=sum(tokens) if tokens and None not in tokens else None,
+        latency_p50_s=np.median(times) if times else None,
+        latency_p95_s=np.percentile(times, 95) if times else None,
+    )

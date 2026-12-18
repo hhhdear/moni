@@ -1,0 +1,110 @@
+"""场景均采用 SI 单位。所有外生扰动独立于控制器随机数。"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+NAMES = tuple(f"S{i}" for i in range(8))
+
+
+def config(path=None):
+    c = json.loads(
+        Path(path or Path(__file__).resolve().parents[1] / "maritime.json").read_text(
+            encoding="utf8"
+        )
+    )
+    p = c["planner"]
+    if not (0 < c["critical"] < c["capacity"] and 0 <= p["mix"] <= 1 and c["slots"] > 0):
+        raise ValueError("检查电量、时长和混合系数")
+    if (
+        min(
+            p["period"],
+            p["teacher_period"],
+            p["max_gap"],
+            p["horizon"],
+            p["grid"],
+            p["decay"],
+            p["timeout"],
+        )
+        <= 0
+        or min(p["delay"], p["budget"]) < 0
+    ):
+        raise ValueError("无效的请求参数")
+    if c["critical"] < (c["hover_w"] + c["tx_uav"] * c["duty"]) * c["dt"]:
+        raise ValueError("临界电量必须足以悬停一个时隙")
+    return c
+
+
+class Trace:
+    """只向控制器公布当前切片。可选外部 JSON 完整替代合成数据。"""
+
+    def __init__(self, c, scenario, seed, randomize=False, trace=None):
+        n = c["slots"]
+        self.name = scenario
+        self.source = "synthetic"
+        self.boats = np.tile(np.array(c["usv"], float), (n, 1, 1))
+        self.wave = np.full(n, 0.2)
+        self.outage = np.zeros(n, bool)
+        self.failed = np.zeros((n, len(c["uav"])), bool)
+        self.energy = np.full(len(c["uav"]), float(c["capacity"]))
+        if trace:
+            data = json.loads(Path(trace).read_text(encoding="utf8"))
+            self.source = "external"
+            for key in ("boats", "wave", "energy", "outage", "failed"):
+                if key in ("outage", "failed") and key not in data:
+                    continue
+                old = getattr(self, key)
+                arr = np.asarray(data[key], dtype=old.dtype)
+                if arr.shape != old.shape or not np.isfinite(arr).all():
+                    raise ValueError(f"{key} 应为 {old.shape} 的有限数组")
+                setattr(self, key, arr)
+            if (
+                self.wave.min() < 0
+                or self.energy.min() < 0
+                or self.energy.max() > c["capacity"]
+                or self.boats[:, :, 2].min() <= 0
+            ):
+                raise ValueError("外部输入的波高、电量或天线高度越界")
+            self.failed = np.logical_or.accumulate(self.failed, axis=0)
+            return
+        if scenario not in NAMES:
+            raise ValueError(scenario)
+        rng = np.random.default_rng(seed)
+
+        def boundary(slot):
+            shift = rng.choice([-1, 1]) * rng.integers(10, 21) if randomize else 0
+            return max(0, slot - 1 + shift)
+
+        if scenario in ("S3", "S4"):
+            self.wave[:] = 0.6
+        if scenario in ("S3", "S6"):
+            self.energy[0] *= 0.6
+        if scenario == "S4":
+            self.failed[boundary(121) :, 0] = True
+        if scenario in ("S2", "S6", "S7"):
+            lo, hi = (0.35, 0.80) if scenario == "S7" else (0.20, 0.60)
+            self.wave[:] = lo
+            self.wave[boundary(71) : boundary(171)] = hi
+        if scenario == "S0":
+            return
+        if randomize or scenario == "S7":
+            self.boats[0, :, :2] += rng.uniform(-200, 200, self.boats[0, :, :2].shape)
+        if not randomize and scenario not in ("S1", "S5", "S6", "S7"):
+            return
+        turn = boundary(81 if scenario == "S5" else 101) if scenario in ("S5", "S6") else n
+        group = (self.boats[0, :, 1] >= 0).astype(int)
+        lo, hi = np.array(c["lower"][:2]), np.array(c["upper"][:2])
+        for t in range(n - 1):
+            if t == 0 or (t % 60 == 0 and randomize and scenario != "S1"):
+                angle = rng.uniform(-np.pi, np.pi, 2)
+                v = (np.stack([np.cos(angle), np.sin(angle)], axis=1) * rng.uniform(1, 3, (2, 1)))[
+                    group
+                ]
+            if turn <= t < turn + 80:
+                v[group == 1] = [0, 5]
+            if t == turn + 80:
+                v[group == 1] = 0
+            pos = self.boats[t, :, :2] + v * c["dt"]
+            v[(pos < lo) | (pos > hi)] *= -1
+            self.boats[t + 1, :, :2] = lo + np.abs((pos - hi) % (2 * (hi - lo)) - (hi - lo))

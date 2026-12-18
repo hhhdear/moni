@@ -1,0 +1,124 @@
+"""双径信道和指向指挥舰的有向路由。批维用于单点故障与动作反事实。"""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+
+def snr(p, q, wave, c, access=False):
+    """p 发射，q 接收。坐标数组的末维为 xyz，返回线性 SNR。"""
+    d = np.linalg.norm(p - q, axis=-1)
+    # 同机对角元素不参与建图
+    d = np.where(d == 0, np.inf, d)
+    z = p[..., 2] + q[..., 2]
+    reflected = np.hypot(np.linalg.norm(p[..., :2] - q[..., :2], axis=-1), z)
+    s = z / reflected
+    k = 2 * np.pi * c["fc"] / 299792458
+    root = np.sqrt(complex(*c["epsilon"]) - 1 + s * s)
+    reflection = (s - root) / (s + root) * np.exp(-2 * (k * wave * s) ** 2)
+    delta = 4 * p[..., 2] * q[..., 2] / (reflected + d)
+    field = 1 / d + reflection * np.exp(-1j * k * delta) / reflected
+    power = (
+        c["tx_usv" if access else "tx_uav"]
+        * c["gain_tx"]
+        * c["gain_rx"]
+        * abs(field / (2 * k)) ** 2
+    )
+    if access:
+        angle = np.degrees(np.arcsin(np.clip((q[..., 2] - p[..., 2]) / d, -1, 1)))
+        prob = 1 / (1 + c["a"] * np.exp(-c["b"] * angle))
+        los, nlos = c["loss_db"]
+        power *= prob * 10 ** (-los / 10) + (1 - prob) * 10 ** (-nlos / 10)
+    return power / (c["bandwidth"] * 10 ** ((-174 + c["nf_db"] - 30) / 10))
+
+
+def links(x, boats, wave, c):
+    """返回 机→舰 SNR、机→机 SNR、艇→机合格接入速率。"""
+    ship = snr(x[..., :, None, :], np.asarray(c["ships"]), wave, c)
+    air = snr(x[..., :, None, :], x[..., None, :, :], wave, c)
+    up = snr(boats[:, None, :], x[..., None, :, :], wave, c, True)
+    limit = 10 ** (c["threshold_db"] / 10)
+    return ship, air, np.where(up >= limit, c["bandwidth"] * np.log2(1 + up), 0)
+
+
+def reach(ship, air, alive, limit):
+    # 从已连舰节点反向扩展，孤立环不会被判定为接入。
+    hops = (alive & (ship.max(-1) >= limit)).astype(np.int32)
+    adjacent = air >= limit
+    for h in range(2, hops.shape[-1] + 1):
+        added = alive & (hops == 0) & (adjacent & (hops[..., None, :] > 0)).any(-1)
+        if not added.any():
+            break
+        hops[added] = h
+    return hops
+
+
+def quality(edges, alive, c):
+    ship, air, access = edges
+    h = reach(ship, air, alive, 10 ** (c["threshold_db"] / 10))
+    rates = (access * (h[..., None, :] > 0)).max(-1)
+    return (rates > 0).mean(-1), rates.mean(-1), (h > 0).mean(-1)
+
+
+@dataclass
+class Network:
+    ship: np.ndarray
+    air: np.ndarray
+    hops: np.ndarray
+    parent: np.ndarray
+    owner: np.ndarray
+    rates: np.ndarray
+    bottleneck: np.ndarray
+    direct: np.ndarray
+    relay: np.ndarray
+    removed: np.ndarray
+
+    @property
+    def coverage(self):
+        return (self.rates > 0).mean()
+
+    @property
+    def eta(self):
+        return (self.hops > 0).mean()
+
+    @property
+    def impact(self):
+        return self.coverage - self.removed
+
+    def reward(self, c):
+        k1, k2, _ = c["weights"]
+        return self.coverage + k1 * self.rates.mean() + k2 * self.eta
+
+
+def network(x, boats, wave, c, alive, lifetime):
+    ship, air, access = links(x, boats, wave, c)
+    n = len(x)
+    limit = 10 ** (c["threshold_db"] / 10)
+    # 首行是真实拓扑，其余行各删除一架 UAV，并允许所有艇重新接入。
+    live = np.vstack([alive, alive & ~np.eye(n, dtype=bool)])
+    hops = reach(ship, air, live, limit)
+    service = access * (hops[:, None, :] > 0)
+    rates = service[0].max(-1)
+    owner = np.where(rates > 0, service[0].argmax(-1), -1)
+    removed = (service[1:].max(-1) > 0).mean(-1)
+    h = hops[0]
+    parent = np.full(n, -1)
+    path_cap = np.zeros(n)
+    for i in np.argsort(h):
+        if not h[i]:
+            continue
+        if h[i] == 1:
+            parent[i] = n + ship[i].argmax()
+            path_cap[i] = c["bandwidth"] * np.log2(1 + ship[i].max())
+        else:
+            allowed = (h == h[i] - 1) & (air[i] >= limit)
+            j = np.where(allowed, lifetime, -np.inf).argmax()
+            parent[i] = j
+            path_cap[i] = min(path_cap[j], c["bandwidth"] * np.log2(1 + air[i, j]))
+    direct = np.bincount(owner.clip(min=0), weights=rates, minlength=n)
+    relay = np.zeros(n)
+    for i in np.argsort(-h):
+        if h[i] > 1:
+            relay[parent[i]] += relay[i] + direct[i]
+    bottle = np.minimum(rates, path_cap[owner])
+    return Network(ship, air, h, parent, owner, rates, bottle, direct, relay, removed)

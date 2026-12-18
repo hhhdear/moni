@@ -1,2 +1,11 @@
 results/
 __pycache__/
+.venv/
+.env
+.env.*
+*.pt
+*.pth
+*.jsonl
+.mplconfig/
+.ruff_cache/
+.pytest_cache/

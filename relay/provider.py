@@ -1,0 +1,140 @@
+"""显式启用的同济接口与独立的本地规则对照，不自动切换后端。"""
+
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+from urllib import error, request
+
+from .plans import eligible, search
+
+ENDPOINT = "https://agi.tongji.edu.cn/v1/chat/completions"
+
+
+class NoRedirect(request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def payload(w, memory, baseline, model):
+    c = w.c
+    p = c["planner"]
+    ids = eligible(w, baseline)
+    state = {
+        "xyz_m": w.x.tolist(),
+        "plan_for_indices": ids.nonzero()[0].tolist(),
+        "ships": c["ships"],
+        "usv": w.boats.tolist(),
+        "bounds": [c["lower"], c["upper"]],
+        "safe_m": c["safe"],
+        "grid_m": p["grid"],
+        "heights": p["heights"],
+        "horizon": p["horizon"],
+        "max_horizontal_m": c["dt"] * c["horizontal_mps"],
+        "max_vertical_m": c["dt"] * c["vertical_mps"],
+        "hops": w.net.hops.tolist(),
+        "coverage": w.net.coverage,
+        "threshold_db": c["threshold_db"],
+    }
+    if not baseline:
+        state.update(
+            wave_m=w.wave,
+            life_slots=w.life.round(2).tolist(),
+            impact=w.net.impact.round(3).tolist(),
+            risk=w.risk.round(3).tolist(),
+            history=memory,
+        )
+    instruction = (
+        "Plan maritime UAV relays from USVs to ships. Use only current observations. "
+        "Return JSON only, object with key plans, each item has name and xyz. xyz is a list "
+        "of [x,y,z] in meters, one target per plan_for_indices entry (zero-based), "
+        "unordered, for later assignment. Unassigned UAVs need no targets. "
+        "Prefer grid centers and allowed heights, keep safe spacing, use at most one "
+        "horizontal or vertical step per slot. Maintain connected multi-hop paths. "
+        f"Return up to {p['candidates']} distinct proposals for coverage, "
+        "low travel cost and redundancy around vulnerable nodes. No explanations."
+    )
+    return {
+        "model": model,
+        "temperature": p["generation_temp"],
+        "messages": [
+            {"role": "system", "content": instruction},
+            {"role": "user", "content": json.dumps(state, allow_nan=False, sort_keys=True)},
+        ],
+    }
+
+
+class Provider:
+    def __init__(self, mode="none", model=None, limit=0, replay=None):
+        self.mode, self.model, self.limit, self.used = mode, model, limit, 0
+        self.records = {}
+        if mode == "tongji" and not (model and limit > 0 and os.getenv("TONGJI_API_KEY")):
+            raise ValueError("真实调用须提供 --model、正数 --max-calls 和环境变量 TONGJI_API_KEY")
+        if mode == "replay":
+            if not model or not replay:
+                raise ValueError("回放须指定 --model 与 --replay")
+            for line in Path(replay).read_text(encoding="utf8").splitlines():
+                entry = json.loads(line)
+                if entry.get("backend") == "tongji" and entry.get("status") == "ok":
+                    self.records[entry["hash"]] = entry["proposals"]
+
+    def query(self, w, memory, baseline=False):
+        meta = {"backend": self.mode, "model": self.model, "status": "ok", "tokens": None}
+        if self.mode == "rule":
+            return search(w, baseline), meta
+        if self.mode == "none":
+            raise ValueError("该实验需要显式选择教师后端")
+        body = json.dumps(payload(w, memory, baseline, self.model), allow_nan=False).encode()
+        meta["hash"] = hashlib.sha256(body).hexdigest()
+        if self.mode == "replay":
+            if meta["hash"] not in self.records:
+                raise ValueError("回放缺少与模型及状态完全匹配的真实输出")
+            return self.records[meta["hash"]], meta
+        if self.mode != "tongji":
+            raise ValueError(self.mode)
+        if self.used >= self.limit:
+            raise RuntimeError("进程累计调用次数已达 --max-calls，停止实验，避免不完整结果参与对比")
+        req = request.Request(
+            ENDPOINT,
+            data=body,
+            headers={
+                "Authorization": "Bearer " + os.environ["TONGJI_API_KEY"],
+                "Content-Type": "application/json",
+            },
+        )
+        self.used += 1
+        start = time.monotonic()
+        try:
+            with request.build_opener(NoRedirect()).open(
+                req, timeout=w.c["dt"] * w.c["planner"]["timeout"]
+            ) as resp:
+                response = json.loads(resp.read())
+            meta["tokens"] = response.get("usage", {}).get("total_tokens")
+            text = response["choices"][0]["message"]["content"].strip()
+            plans = json.loads(
+                text.removeprefix("```json").removesuffix("```").strip(),
+                parse_constant=reject_number,
+            )["plans"]
+            if not isinstance(plans, list):
+                raise TypeError
+            plans = plans[: w.c["planner"]["candidates"]]
+            json.dumps(plans, allow_nan=False)
+            meta["proposals"] = plans
+            return plans, meta
+        except error.HTTPError as exc:
+            if exc.code in (400, 401, 403, 404, 429):
+                raise RuntimeError(
+                    f"同济接口返回 HTTP {exc.code}，请核对接口协议、权限、模型和额度"
+                ) from None
+            meta["status"] = f"http_{exc.code}"
+            return [], meta
+        except (OSError, KeyError, AttributeError, TypeError, ValueError, IndexError) as exc:
+            meta["status"] = type(exc).__name__
+            return [], meta
+        finally:
+            meta["wall_seconds"] = time.monotonic() - start
+
+
+def reject_number(value):
+    raise ValueError(value)
