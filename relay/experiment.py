@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from .learning import uniform_action
 from .online import Controller, Offline
 from .world import World
 
@@ -34,16 +35,23 @@ def episode(
                 )
         if training:
             shape = w.potential(method == "mrlmn")
+        diagnostics = {}
         if method == "hover":
             action = np.zeros(w.n, int)
         elif method == "greedy":
             action = w.greedy()
+        elif method == "uniform":
+            action, diagnostics = uniform_action(w.mask)
         else:
             action = agent.act(w, guide, mix, training)
+            if not training:
+                diagnostics = getattr(agent, "diagnostics", {})
         row = w.step(action)
         row.update(
             mix=mix, active_from=control.active["start"] if control and control.active else None
         )
+        row.update(diagnostics)
+        row["guided"] = (guide.sum(axis=1) > 0) & (mix > 0)
         rows.append(row)
         if control:
             control.observe(row)
@@ -106,6 +114,15 @@ def metrics(rows, events, c):
         if ok is not None:
             recovered = (ok - fail) * c["dt"]
     below = first_run(coverage < 0.9)
+    # 最后一时隙强制悬停。退出或只能悬停的机步不用于判断随机性。
+    can_move = alive & (seq("legal_actions") > 1)
+    moves = (seq("actions") != 0) & can_move
+    moving_slots = np.flatnonzero(moves.any(1))
+    drops = np.flatnonzero(coverage < 1)
+
+    def decision_mean(key):
+        return float(seq(key)[can_move].mean()) if key in rows[0] and can_move.any() else None
+
     requests = [e for e in events if e["kind"] in ("request", "teacher")]
     responses = [e for e in events if e["kind"] == "response"]
     times = [e["wall_seconds"] for e in requests if "wall_seconds" in e]
@@ -123,6 +140,13 @@ def metrics(rows, events, c):
                 "peak_risk",
             )
         },
+        move_count=int(moves.sum()),
+        move_fraction=float(moves[can_move].mean()) if can_move.any() else None,
+        last_move_slot=int(moving_slots[-1]) + 1 if moving_slots.size else None,
+        policy_entropy=decision_mean("policy_entropy"),
+        hover_prob=decision_mean("hover_prob"),
+        guided_fraction=decision_mean("guided"),
+        first_loss_s=int(drops[0]) * c["dt"] if drops.size else None,
         cost_j=seq("cost_j").sum(),
         active_cost_j=seq("active_cost_j").sum(),
         loss_boat_seconds=int(np.count_nonzero(seq("rates_bps") == 0)) * c["dt"],

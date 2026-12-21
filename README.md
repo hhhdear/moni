@@ -19,6 +19,17 @@ python -m relay.demo --out results/demo --plot
 
 Bash 环境把激活命令换成 `source .venv/bin/activate`。仅用 CPU 时可以先按 [PyTorch 安装说明](https://pytorch.org/get-started/locally/) 安装 CPU 版 torch，再安装其余依赖。当前实验用 CPU，每个进程使用一个 PyTorch 线程。
 
+## 先核对静态结果，再跑动态接替
+
+S0 固定初始位置和海况，悬停即能保持全覆盖。建议用它检查策略能否维持已有链路。S8 加入低电量关键机、海况突变和两簇持续分离，适合联合检查提前接替与跟踪。见 [S0 诊断、S8 可行性与本地复现实验](DIAGNOSIS.md)。
+
+```powershell
+python -m relay run --scenarios S0 S6 S8 --methods hover greedy uniform --seed 300 --repeats 10 --randomize --out results/baselines
+python run_s0_all.py --scenario S8 --seed 300 --models results/demo --provider rule --plot
+```
+
+第一条无需检查点。第二条使用快速开始中的演示权重跑九种方法，省略 `--scenario` 时仍跑 S0。要看不同 S8 轨迹可加 `--randomize --repeats 10`。训练时用 `--config` 指定的配置也会传给各训练阶段。演示流程的 4 回合只用于联调。
+
 ## 命令一览：什么命令运行什么实验
 
 所有主实验都通过 `python -m relay <子命令>` 或 `python -m relay.demo` / `python -m relay.report` 运行。`--out` 默认必须指向不存在或为空的目录；中途停止后可在原命令末尾加 `--resume` 续跑（见[进度条与断点续跑](#进度条与断点续跑)）。
@@ -76,12 +87,13 @@ python -m relay run --seed 300 --scenarios S1 S3 S4 S6 `
   --provider rule --out results/comparison
 ```
 
-9 种方法：
+原有 9 种方法和可选的随机对照
 
 | 方法 | 说明 |
 |---|---|
 | `hover` | 悬停基线，无需模型 |
 | `greedy` | 单机反事实同步贪心，无需模型 |
+| `uniform` | 额外的诊断对照，均匀采样合法动作，不加入默认九组 |
 | `ippo` | 加载 `ippo.pt`，部署期间无外部规划器 |
 | `mrlmn` | 加载 `mrlmn.pt`，无外部规划器 |
 | `energy` | 加载 `energy.pt`，无外部规划器 |
@@ -90,7 +102,7 @@ python -m relay run --seed 300 --scenarios S1 S3 S4 S6 `
 | `memory` | 事件触发 + 最多 3 条相似历史，选择器冻结 |
 | `online` | `memory` + 选择器在线更新（SMDP TD） |
 
-`periodic`/`event`/`memory`/`online` 都需要 `--provider` 和 `--selector`，且共享同一 `energy.pt`。`hover`/`greedy`/`ippo` 不需要模型目录。
+`periodic`/`event`/`memory`/`online` 都需要 `--provider` 和 `--selector`，且共享同一 `energy.pt`。`hover`、`greedy` 和 `uniform` 无需模型目录。评估时默认采样。设置 `--action-mode argmax` 可单独核对学习型低层取最高概率动作的效果，高层选择器仍采样。
 
 ### 5. `relay.demo`：一条命令跑本地完整流程
 
@@ -151,7 +163,7 @@ experiment.py：单回合循环，记录 slots 和 events，计算指标
 | 文件 | 职责 |
 |---|---|
 | `maritime.json` | 主实验参数、信道参数、能量参数、训练超参、规划器参数 |
-| `relay/scenarios.py` | S0–S7 合成轨迹、随机扰动、外部 JSON 轨迹加载 |
+| `relay/scenarios.py` | S0–S8 合成轨迹、随机扰动、外部 JSON 轨迹加载 |
 | `relay/radio.py` | 双径信道、指向指挥舰的多跳路由、覆盖/速率/移除影响 |
 | `relay/world.py` | 动作空间（11 个动作）、安全间距、能量扣费、P2 奖励、风险与训练监督 |
 | `relay/learning.py` | IPPO actor/critic、GAE、掩码混合分布、Selector actor/critic |
@@ -263,7 +275,7 @@ experiment.py：单回合循环，记录 slots 和 events，计算指标
 
 `train` 和 `run` 共用：
 
-- `--config`、`--out`、`--seed`、`--scenarios S0..S7`、`--randomize`
+- `--config`、`--out`、`--seed`、`--scenarios S0..S8`、`--randomize`
 - `--trace 文件.json`、`--outage START END`
 - `--provider none|rule|tongji|replay`、`--model`、`--replay`、`--max-calls`
 - `--measured`（仅 `tongji`，用真实 HTTP 延迟换算仿真延迟）
@@ -369,7 +381,7 @@ python -m relay run --scenarios S6 --methods online --seed 300 `
 
 ## 场景与复现限制
 
-S0–S7 定义见 [实验操作手册](EXPERIMENTS.md) 第 3 节。`--randomize` 对位置、速度和突变时刻加扰动；`--outage START END` 模拟控制信道中断；`--trace` 使用外部 JSON 轨迹；`--battery-trigger` 做触发器消融；`--measured` 用真实接口耗时影响仿真延迟。
+S0–S8 定义见 [实验操作手册](EXPERIMENTS.md) 第 3 节。`--randomize` 对位置、速度和突变时刻加扰动；`--outage START END` 模拟控制信道中断；`--trace` 使用外部 JSON 轨迹；`--battery-trigger` 做触发器消融；`--measured` 用真实接口耗时影响仿真延迟。
 
 本仓库默认只做合成场景验证。规则教师、短训练、单随机种子的结果不能用于宣称真实大模型取得提升。建议正式实验至少 5 个独立训练种子，各 30 条配对测试轨迹，训练、调参与测试严格分离。不同配置或不同 provider 的结果不要混入同一次 `relay.report` 配对统计。
 
@@ -379,6 +391,6 @@ S0–S7 定义见 [实验操作手册](EXPERIMENTS.md) 第 3 节。`--randomize`
 python -m unittest -v
 ```
 
-共 28 个测试，覆盖控制器、实验指标、配对统计、信道与场景。
+测试覆盖控制器、实验指标、配对统计、信道与场景，包括 S8 默认轨迹的可行接替路线。根目录 `test.py` 只有手动执行才会发出真实请求。
 
 方法参照 Xu 等的 [Scalable UAV Multi-Hop Networking via Multi-Agent Reinforcement Learning With Large Language Models](https://doi.org/10.1109/TMC.2026.3669346) 第 IV 节。这里的 MRLMN 是面向共同海上环境的适配实现，采用统一信道、动作与安全条件。尚未做原论文陆地实验的数值复现。

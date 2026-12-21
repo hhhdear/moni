@@ -96,7 +96,7 @@ class TestWorld(unittest.TestCase):
         self.assertAlmostEqual(np.linalg.norm(w.x[2] - row["uav"][2]), 100)
 
     def test_trace_reproducible(self):
-        for name in ["S1", "S2", "S3", "S4", "S5", "S6", "S7"]:
+        for name in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]:
             a = Trace(self.c, name, 2026, True)
             b = Trace(self.c, name, 2026, True)
             np.testing.assert_equal(a.boats, b.boats)

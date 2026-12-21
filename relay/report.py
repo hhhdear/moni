@@ -38,7 +38,13 @@ def paired(roots):
     previous = None
     for root in roots:
         settings = json.loads((root / "settings.json").read_text(encoding="utf8"))
-        protocol = (settings["config"], settings["args"]["randomize"], settings["args"]["measured"])
+        args = settings["args"]
+        protocol = (
+            settings["config"],
+            args["randomize"],
+            args["measured"],
+            args.get("action_mode", "sample"),
+        )
         if previous is not None and protocol != previous:
             raise ValueError("不能合并不同实验配置的汇总，请分别生成报告")
         previous = protocol

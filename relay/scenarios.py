@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-NAMES = tuple(f"S{i}" for i in range(8))
+NAMES = tuple(f"S{i}" for i in range(9))
 
 
 def config(path=None):
@@ -78,11 +78,11 @@ class Trace:
 
         if scenario in ("S3", "S4"):
             self.wave[:] = 0.6
-        if scenario in ("S3", "S6"):
+        if scenario in ("S3", "S6", "S8"):
             self.energy[0] *= 0.6
         if scenario == "S4":
             self.failed[boundary(121) :, 0] = True
-        if scenario in ("S2", "S6", "S7"):
+        if scenario in ("S2", "S6", "S7", "S8"):
             lo, hi = (0.35, 0.80) if scenario == "S7" else (0.20, 0.60)
             self.wave[:] = lo
             self.wave[boundary(71) : boundary(171)] = hi
@@ -90,6 +90,16 @@ class Trace:
             return
         if randomize or scenario == "S7":
             self.boats[0, :, :2] += rng.uniform(-200, 200, self.boats[0, :, :2].shape)
+        if scenario == "S8":
+            # 沿用 S6 的转向时刻和艇速。两簇从静止开始持续分离，海况和退出均独立于动作。
+            turn = boundary(101)
+            lo, hi = c["lower"][1], c["upper"][1]
+            sign = np.where(self.boats[0, :, 1] >= 0, 1, -1)
+            distance = np.maximum(0, np.arange(n) - turn) * 5 * c["dt"]
+            self.boats[:] = self.boats[0].copy()
+            y = self.boats[0, :, 1] + distance[:, None] * sign
+            self.boats[:, :, 1] = lo + np.abs((y - hi) % (2 * (hi - lo)) - (hi - lo))
+            return
         if not randomize and scenario not in ("S1", "S5", "S6", "S7"):
             return
         turn = boundary(81 if scenario == "S5" else 101) if scenario in ("S5", "S6") else n

@@ -224,6 +224,7 @@ class World:
             "remaining_slots": self.life,
             "alive": self.alive,
             "actions": choice,
+            "legal_actions": self.mask.sum(axis=1),
             "outage": self.outage,
         }
         self.x = self.x + self.moves[choice]

@@ -1,4 +1,4 @@
-"""在 S0 静态场景下用同一组参数运行全部 9 种方法。
+"""在同一场景中对比全部 9 种方法。默认 S0，可用 --scenario S8 测试动态接替。
 
 用法（在项目根目录 moni/ 下）：
     python run_s0_all.py --seed 300 --models results/demo --provider rule --plot
@@ -7,8 +7,8 @@
 流程：
   1. 可选 --train：用本地 rule 教师训练 ippo / mrlmn / energy / selector
      （训练场景固定为 S1 S3 S6 S4 + --randomize，与 relay.demo 一致；
-      评估阶段才切到 S0，避免在测试场景上训练）。
-  2. 只调用一次 `python -m relay run`，场景固定 S0，9 种方法共用同一
+      S0 与 S8 均不参加训练）。
+  2. 只调用一次 `python -m relay run`，每次重复的 9 种方法共用同一
      seed、同一条外生轨迹、同一 provider 与同一组检查点。
   3. 可选 --plot：调用 `python -m relay.report` 生成 paired.csv 与图片。
   4. 打印方法对比表。
@@ -23,6 +23,8 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+
+from relay.scenarios import NAMES
 
 ROOT = Path(__file__).resolve().parent
 METHODS = (
@@ -58,8 +60,9 @@ def missing_checkpoints(models: Path, selector: Path) -> list[str]:
     return missing
 
 
-def train_stage(models: Path, episodes: int, seed: int, selector_seed: int):
+def train_stage(models: Path, episodes: int, seed: int, selector_seed: int, config=None):
     """用本地 rule 教师按标准分组流程训练全部学习型检查点（零 API 调用）。"""
+    common = ["--config", config] if config else []
     for kind in LOW:
         extra = [] if kind == "ippo" else ["--provider", "rule"]
         if kind == "energy":
@@ -80,6 +83,7 @@ def train_stage(models: Path, episodes: int, seed: int, selector_seed: int):
             "S4",
             "--out",
             models / kind,
+            *common,
             *extra,
         )
     run(
@@ -100,6 +104,7 @@ def train_stage(models: Path, episodes: int, seed: int, selector_seed: int):
         models / "energy" / "energy.pt",
         "--out",
         models / "selector",
+        *common,
     )
 
 
@@ -109,7 +114,11 @@ def print_summary(path: Path):
     order = {m: i for i, m in enumerate(METHODS)}
     rows.sort(key=lambda r: order.get(r["method"], len(order)))
     cols = (
+        "scenario",
+        "seed",
         "method",
+        "train_episodes",
+        "move_fraction",
         "coverage",
         "mbps",
         "objective",
@@ -123,13 +132,15 @@ def print_summary(path: Path):
         if value in (None, ""):
             return "-"
         try:
-            return f"{float(value):.4f}"
+            return str(value) if str(value).isdigit() else f"{float(value):.4f}"
         except ValueError:
             return str(value)
 
     table = [[c for c in cols]] + [[fmt(r.get(c)) for c in cols] for r in rows]
     widths = [max(len(row[i]) for row in table) for i in range(len(cols))]
-    print("\nS0 方法对比（同 seed / 同轨迹 / 同检查点）：")
+    print("\n方法对比（每个种子共用同一条外生轨迹）")
+    if any(r.get("train_episodes") and int(r["train_episodes"]) <= 4 for r in rows):
+        print("注意：检测到仅训练 4 回合或更少的检查点。短训练用于联调，请另做验证集收敛检查。")
     for idx, row in enumerate(table):
         print("  ".join(cell.ljust(widths[i]) for i, cell in enumerate(row)))
         if idx == 0:
@@ -141,7 +152,7 @@ def main():
     parser.add_argument(
         "--out",
         type=Path,
-        help="评估输出目录（必须不存在或为空），默认 results/s0-all-<时间戳>",
+        help="评估输出目录（必须不存在或为空），默认 results/<场景>-all-<时间戳>",
     )
     parser.add_argument(
         "--models",
@@ -152,6 +163,14 @@ def main():
         "--selector",
         type=Path,
         help="选择器检查点，默认 <models>/selector/selector.pt",
+    )
+    parser.add_argument("--scenario", choices=NAMES, default="S0", help="评估场景，默认 S0")
+    parser.add_argument("--randomize", action="store_true", help="扰动评估场景，S0 始终固定")
+    parser.add_argument(
+        "--action-mode",
+        choices=("sample", "argmax"),
+        default="sample",
+        help="低层评估动作模式，默认采样",
     )
     parser.add_argument("--config", type=Path, help="可选配置文件，默认 maritime.json")
     parser.add_argument("--seed", type=int, default=300, help="评估种子，默认 300")
@@ -201,7 +220,7 @@ def main():
     args = parser.parse_args()
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out = args.out or ROOT / "results" / f"s0-all-{stamp}"
+    out = args.out or ROOT / "results" / f"{args.scenario.lower()}-all-{stamp}"
     if out.exists() and any(out.iterdir()):
         parser.error(f"输出目录非空，请指定新的 --out: {out}")
 
@@ -227,9 +246,13 @@ def main():
     if args.measured and args.provider != "tongji":
         parser.error("--measured 仅用于 --provider tongji")
 
+    if args.scenario == "S0":
+        print("S0 为静态校验，--randomize 不改变它。如需接替和持续分簇测试，使用 --scenario S8。")
+    if args.config:
+        args.config = args.config.resolve()
     if args.train:
         print(f"[1/3] 训练检查点 -> {models}", flush=True)
-        train_stage(models, args.train_episodes, args.train_seed, args.selector_seed)
+        train_stage(models, args.train_episodes, args.train_seed, args.selector_seed, args.config)
 
     missing = missing_checkpoints(models, selector)
     if missing:
@@ -237,12 +260,14 @@ def main():
             "缺少检查点：" + "、".join(missing) + "；可指定已有 --models，或加 --train 现场训练"
         )
 
-    print(f"[2/3] 在 S0 上运行全部 {len(METHODS)} 种方法 -> {out}", flush=True)
+    print(f"[2/3] 在 {args.scenario} 上运行全部 {len(METHODS)} 种方法 -> {out}", flush=True)
     run_args = [
         "relay",
         "run",
         "--scenarios",
-        "S0",
+        args.scenario,
+        "--action-mode",
+        args.action_mode,
         "--methods",
         *METHODS,
         "--seed",
@@ -258,6 +283,8 @@ def main():
         "--out",
         out,
     ]
+    if args.randomize:
+        run_args.append("--randomize")
     if args.config:
         run_args += ["--config", args.config]
     if args.model:

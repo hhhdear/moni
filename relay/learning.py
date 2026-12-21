@@ -48,6 +48,21 @@ def blend(logits, mask, guide, mix):
     return (1 - weight) * p + weight * guide
 
 
+def distribution_stats(dist, mask):
+    count = mask.sum(-1)
+    return {
+        "policy_entropy": (dist.entropy() / count.clamp_min(2).log()).numpy(),
+        "hover_prob": dist.probs[:, 0].numpy(),
+    }
+
+
+def uniform_action(mask):
+    """从当前合法动作均匀采样，作为低层策略的随机对照。"""
+    valid = torch.as_tensor(mask)
+    dist = Categorical(probs=valid.float())
+    return dist.sample().numpy(), distribution_stats(dist, valid)
+
+
 class IPPO(nn.Module):
     def __init__(self, world, kind):
         super().__init__()
@@ -59,6 +74,8 @@ class IPPO(nn.Module):
         self.critic = tower(n, dim, self.l["hidden"], 1)
         self.optimizer = torch.optim.Adam(self.parameters(), lr=self.l["lr"][0])
         self.buffer = []
+        self.action_mode = "sample"
+        self.diagnostics = {}
 
     @torch.no_grad()
     def act(self, w, guide, mix, train=False):
@@ -68,8 +85,10 @@ class IPPO(nn.Module):
         logits = self.actor(obs[:, None])[:, 0]
         probs = blend(logits, mask, guide, mix)
         dist = Categorical(probs=probs)
-        # 在线评估也从混合策略采样，使用同种子作配对。
-        a = dist.sample()
+        # 训练始终采样。评估可另做确定性执行消融，不影响高层选择器。
+        a = probs.argmax(-1) if not train and self.action_mode == "argmax" else dist.sample()
+        if not train:
+            self.diagnostics = distribution_stats(dist, mask)
         if train:
             value = self.critic(obs[:, None])[:, 0, 0]
             labels = (

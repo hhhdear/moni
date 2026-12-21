@@ -19,7 +19,7 @@ from .scenarios import NAMES, Trace, config
 from .world import World
 
 LOW = ("ippo", "mrlmn", "energy")
-METHODS = ("hover", "greedy", *LOW, *ONLINE)
+METHODS = ("hover", "greedy", "uniform", *LOW, *ONLINE)
 
 
 def convert(x):
@@ -363,6 +363,7 @@ def run(args, c, provider):
                         file = args.models / kind / (kind + ".pt")
                     low_id = sha(file)
                     origin = load_model(file, low, kind)
+                    low.action_mode = getattr(args, "action_mode", "sample")
                 if method in ONLINE:
                     selector = Selector(c)
                     high_origin = load_model(args.selector, selector, "selector")
@@ -389,6 +390,11 @@ def run(args, c, provider):
                     backend=provider.mode if selector else "none",
                     model=provider.model if selector else None,
                     train_seed=origin["seed"] if origin else None,
+                    train_episodes=origin.get("episodes") if origin else None,
+                    action_mode=low.action_mode if low else None,
+                    measured=args.measured if selector else None,
+                    selector_train_episodes=high_origin.get("episodes") if selector else None,
+                    selector_train_updates=high_origin.get("updates") if selector else None,
                     low_sha=low_id,
                     teacher=origin["backend"] if origin else None,
                     teacher_model=origin["model"] if origin else None,
@@ -453,6 +459,12 @@ def parser():
                 "--battery-trigger",
                 action="store_true",
                 help="消融：只对触发器用电量紧迫度替代节点失效风险",
+            )
+            sub.add_argument(
+                "--action-mode",
+                choices=("sample", "argmax"),
+                default=argparse.SUPPRESS,
+                help="评估低层动作，默认从策略采样，argmax 仅用于消融",
             )
             sub.add_argument("--repeats", type=int, default=1)
             sub.add_argument("--models", type=Path)
