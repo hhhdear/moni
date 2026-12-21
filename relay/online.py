@@ -15,6 +15,12 @@ def distribution(w):
     return Counter(map(tuple, np.floor(w.boats[:, :2] / grid).astype(int)))
 
 
+def guide_weight(planner, age):
+    if planner.get("mix_schedule", "exp") == "constant":
+        return float(planner["mix"])
+    return float(planner["mix"] * np.exp(-age / planner["decay"]))
+
+
 class Trigger:
     def __init__(self, c, periodic=False):
         self.p = c["planner"]
@@ -250,8 +256,9 @@ class Controller:
                 self.receive(w)
         if self.active is None:
             return teacher(w, None), 0.0
-        weight = self.p["mix"] * np.exp(-(w.slot - self.active["start"]) / self.p["decay"])
-        return teacher(w, self.active["plan"]), float(weight)
+        guide = teacher(w, self.active["plan"])
+        weight = guide_weight(self.p, w.slot - self.active["start"]) if guide.any() else 0.0
+        return guide, weight
 
     def observe(self, row):
         self.recent.append(row["objective"])

@@ -44,6 +44,7 @@ def paired(roots):
             args["randomize"],
             args["measured"],
             args.get("action_mode", "sample"),
+            args.get("low_kind", "energy"),
         )
         if previous is not None and protocol != previous:
             raise ValueError("不能合并不同实验配置的汇总，请分别生成报告")
@@ -52,13 +53,16 @@ def paired(roots):
         indexed = {(r["scenario"], r["seed"], r["method"]): r for r in rows}
         if len(rows) != len(indexed):
             raise ValueError("重复的场景/种子/方法")
+        base = args.get("low_kind", "energy")
         for a, b in CONTRASTS:
+            if b == "energy":
+                b = base
             for (scenario, seed, method), r in indexed.items():
                 if method != a or (scenario, seed, b) not in indexed:
                     continue
                 other = indexed[scenario, seed, b]
                 checks = ["trace", "low_sha", "teacher"]
-                if b != "energy":
+                if b != base:
                     checks += ["selector_sha", "backend", "model"]
                 if any(r[k] != other[k] for k in checks):
                     raise ValueError("禁止配对不同轨迹、低层模型或选择器")
@@ -70,6 +74,8 @@ def paired(roots):
                     r["teacher"],
                     r["selector_backend"],
                     r.get("teacher_model", ""),
+                    base,
+                    r.get("kd_schedule", "") or "linear",
                 )
                 ident = (key, r["train_seed"], seed)
                 if ident in seen:
@@ -95,6 +101,8 @@ def summary(roots, output, seed=0):
                 "teacher",
                 "selector_backend",
                 "teacher_model",
+                "low_kind",
+                "kd_schedule",
                 "metric",
                 "seeds",
                 "pairs",
@@ -157,10 +165,13 @@ def plot(root, folder):
         records = [read(root / scenario / seed / r["method"] / "slots.csv") for r in group]
         seconds = np.arange(len(records[0])) * c["dt"]
         names = [r["method"] for r in group]
+        demand = float(group[0].get("demand_mbps") or 0)
         for i, (key, title) in enumerate(
             [
                 ("coverage", "USV coverage"),
-                ("mbps", "Access rate (Mbit/s)"),
+                ("qos_met", f"USVs meeting {demand:.2f} Mbit/s")
+                if demand
+                else ("mbps", "Access rate (Mbit/s)"),
                 ("worst", "Worst coverage after one removal"),
                 ("peak_risk", "Peak risk"),
                 ("eta", "Connected UAV fraction"),
@@ -180,7 +191,8 @@ def plot(root, folder):
             ax[i].set_title(title)
             ax[i].set_xlabel("Seconds")
             fig.colorbar(heat, ax=ax[i], fraction=0.035)
-        lost = np.array([float(r["loss_boat_seconds"]) for r in group])
+        metric = "unmet_boat_seconds" if demand else "loss_boat_seconds"
+        lost = np.array([float(r[metric]) for r in group])
         bars = ax[5].barh(names, lost, color="#19697b")
         ax[5].invert_yaxis()
         ax[5].set_xlim(0, max(lost.max() * 1.5, 1))
@@ -190,7 +202,11 @@ def plot(root, folder):
             padding=3,
             fontsize=8,
         )
-        ax[5].set_title("Boat-seconds lost (planner calls)")
+        ax[5].set_title(
+            "Boat-seconds below demand (planner calls)"
+            if demand
+            else "Boat-seconds lost (planner calls)"
+        )
         fig.suptitle(
             f"{scenario} / seed {seed} / {group[-1]['source']} / provider: {settings['args']['provider']}"
         )

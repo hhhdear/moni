@@ -4,6 +4,7 @@ from collections import deque
 
 import numpy as np
 
+from .qos import allocate, bonus, service
 from .radio import links, network, quality
 
 
@@ -43,7 +44,9 @@ def safe_mask(x, moves, c):
 
 class World:
     def __init__(self, c, trace):
-        self.c, self.trace = c, trace
+        self.c = dict(c, ship_loss_db=trace.ship_loss_db)
+        self.trace = trace
+        self.demand = trace.demand_bps
         self.x = np.array(c["uav"], float)
         self.n = len(self.x)
         self.moves = actions(c)
@@ -73,6 +76,9 @@ class World:
         )
         self.life = self.margin / np.maximum(avg, 1e-9)
         self.net = network(self.x, self.boats, self.wave, c, self.alive, self.life)
+        net = self.net
+        self.shared = allocate(net.ship, net.air, net.owner, net.parent, net.rates, c)
+        self.met, self.fill = service(self.shared, self.demand)
         self.urgency = np.exp(-self.life / c["risk"]["warn"]) * self.alive
         self.risk = self.net.impact * self.urgency
         base = c["dt"] * (c["hover_w"] + c["tx_uav"] * c["duty"] * (self.net.hops > 0))
@@ -204,6 +210,13 @@ class World:
             "coverage": self.net.coverage,
             "eta": self.net.eta,
             "mbps": self.net.rates.mean() / 1e6,
+            "demand_mbps": self.demand / 1e6,
+            "ship_loss_db": self.trace.ship_loss_db,
+            "shared_bps": self.shared,
+            "shared_mbps": self.shared.mean() / 1e6,
+            "qos_met": self.met,
+            "qos_fill": self.fill,
+            "qos_score": reward + bonus(self.met, self.fill, self.demand),
             "bottleneck_mbps": self.net.bottleneck.mean() / 1e6,
             "worst": self.net.removed[self.alive].min() if self.alive.any() else 0.0,
             "peak_risk": self.risk.max(),

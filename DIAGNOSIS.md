@@ -46,7 +46,7 @@ S8 沿用 S6 的海况与 U1 电量。两个艇簇初始静止，第 101 步开�
 以下命令全部离线执行，每次使用新的输出目录。若已有演示检查点可跳过第一条，按实际路径替换模型目录。
 
 ```bash
-python run_s0_all.py --train --train-episodes 4 --seed 300 --scenario S0 --models results/d4 --provider rule --out results/s0-check
+python run_s0_all.py --train --kd-schedule linear --train-episodes 4 --seed 300 --scenario S0 --models results/d4 --provider rule --out results/s0-check
 python -m relay run --scenarios S0 --methods ippo mrlmn energy --models results/d4 --action-mode argmax --seed 300 --out results/s0-max
 python -m relay run --scenarios S0 S6 S8 --randomize --seed 300 --repeats 10 --methods hover greedy uniform ippo --models results/d4 --out results/dynamic-check
 python -m relay train ippo --episodes 128 --seed 11 --scenarios S1 S3 S6 S4 --randomize --out results/d128/ippo

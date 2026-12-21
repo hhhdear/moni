@@ -35,6 +35,8 @@ def snr(p, q, wave, c, access=False):
 def links(x, boats, wave, c):
     """返回 机→舰 SNR、机→机 SNR、艇→机合格接入速率。"""
     ship = snr(x[..., :, None, :], np.asarray(c["ships"]), wave, c)
+    if c.get("ship_loss_db", 0):
+        ship *= 10 ** (-c["ship_loss_db"] / 10)
     air = snr(x[..., :, None, :], x[..., None, :, :], wave, c)
     up = snr(boats[:, None, :], x[..., None, :, :], wave, c, True)
     limit = 10 ** (c["threshold_db"] / 10)

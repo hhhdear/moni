@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .cfppo import CounterfactualPPO
 from .experiment import episode, metrics
 from .learning import IPPO, Selector
 from .online import ONLINE, validate
@@ -18,8 +19,9 @@ from .provider import Provider
 from .scenarios import NAMES, Trace, config
 from .world import World
 
-LOW = ("ippo", "mrlmn", "energy")
-METHODS = ("hover", "greedy", "uniform", *LOW, *ONLINE)
+AUTONOMOUS = ("ippo", "qippo", "cfppo")
+LOW = (*AUTONOMOUS, "mrlmn", "energy")
+METHODS = ("hover", "greedy", "qos_greedy", "uniform", *LOW, *ONLINE)
 
 
 def convert(x):
@@ -166,25 +168,35 @@ def load_model(path, model, expected):
     return data["origin"]
 
 
+def make_policy(world, kind):
+    return CounterfactualPPO(world) if kind == "cfppo" else IPPO(world, kind)
+
+
 def train(args, c, provider):
-    if args.kind != "ippo" and provider.mode == "none":
+    if args.kind not in AUTONOMOUS and provider.mode == "none":
         raise ValueError("教师或高层训练必须显式指定 --provider")
     out = output(args, c)
     high = args.kind == "selector"
     world = World(c, scenario(args, c, args.scenarios[0], args.seed))
-    low = IPPO(world, "energy" if high else args.kind)
+    low_kind = getattr(args, "low_kind", "energy")
+    low = make_policy(world, low_kind if high else args.kind)
     origin = {
         "seed": args.seed,
         "backend": provider.mode,
         "model": provider.model,
         "fused": args.fused,
+        "low_kind": low_kind if high else args.kind,
+        "kd_schedule": c["learning"].get("kd_schedule", "linear")
+        if args.kind in ("mrlmn", "energy")
+        else None,
+        "mix_schedule": c["planner"].get("mix_schedule", "exp") if high or args.fused else None,
     }
     if args.fused and args.kind != "energy":
         raise ValueError("--fused 仅供 energy 训练")
     if high:
         if not args.low:
-            raise ValueError("训练选择器需要 --low energy.pt")
-        origin["low"] = load_model(args.low, low, "energy")
+            raise ValueError(f"训练选择器需要 --low {low_kind}.pt")
+        origin["low"] = load_model(args.low, low, low_kind)
         origin["low_sha"] = sha(args.low)
     selector = Selector(c) if high else None
     learner = selector or low
@@ -279,7 +291,7 @@ def train(args, c, provider):
                 updates=selector.decisions if high else None,
             )
             if (high and not selector.decisions) or (
-                not high and args.kind != "ippo" and not sum_valid
+                not high and args.kind not in AUTONOMOUS and not sum_valid
             ):
                 if i + 1 == args.episodes:
                     raise ValueError("无有效候选，检查 events.jsonl，未生成本次检查点")
@@ -342,8 +354,14 @@ def run(args, c, provider):
     for name in args.scenarios:
         for seed in range(args.seed, args.seed + args.repeats):
             trace = scenario(args, c, name, seed)
+            pressure = (
+                np.array([trace.demand_bps, trace.ship_loss_db], dtype="<f8").tobytes()
+                if trace.demand_bps or trace.ship_loss_db
+                else b""
+            )
             trace_id = hashlib.sha256(
-                b"".join(
+                pressure
+                + b"".join(
                     a.tobytes()
                     for a in (trace.boats, trace.wave, trace.failed, trace.energy, trace.outage)
                 )
@@ -356,8 +374,9 @@ def run(args, c, provider):
                 low = selector = None
                 low_id = origin = high_origin = None
                 if method in LOW or method in ONLINE:
-                    kind = "energy" if method in ONLINE else method
-                    low = IPPO(World(c, trace), kind)
+                    kind = getattr(args, "low_kind", "energy") if method in ONLINE else method
+                    world = World(c, trace)
+                    low = make_policy(world, kind)
                     file = args.models / (kind + ".pt")
                     if not file.exists():
                         file = args.models / kind / (kind + ".pt")
@@ -395,6 +414,11 @@ def run(args, c, provider):
                     measured=args.measured if selector else None,
                     selector_train_episodes=high_origin.get("episodes") if selector else None,
                     selector_train_updates=high_origin.get("updates") if selector else None,
+                    low_kind=kind if origin else None,
+                    kd_schedule=origin.get("kd_schedule", "linear")
+                    if origin and kind in ("mrlmn", "energy")
+                    else None,
+                    mix_schedule=c["planner"].get("mix_schedule", "exp") if selector else None,
                     low_sha=low_id,
                     teacher=origin["backend"] if origin else None,
                     teacher_model=origin["model"] if origin else None,
@@ -407,7 +431,10 @@ def run(args, c, provider):
                 write_csv(out / "summary.csv", result)
                 progress.advance(
                     f"{name} seed={seed} {method}",
-                    detail=f"P2={s['objective']:.4f} loss={s['loss_boat_seconds']} boat-s",
+                    detail=(
+                        f"P2={s['objective']:.4f} loss={s['loss_boat_seconds']} boat-s "
+                        f"met={s['qos_met']:.2%}"
+                    ),
                 )
     progress.finish()
 
@@ -427,10 +454,28 @@ def parser():
         sub.add_argument("--scenarios", nargs="+", choices=NAMES, default=["S6"])
         sub.add_argument("--seed", type=int, required=True)
         sub.add_argument("--randomize", action="store_true")
+        sub.add_argument(
+            "--demand-mbps", type=float, default=argparse.SUPPRESS, help="每艇需求，0 仅考核连通"
+        )
+        sub.add_argument(
+            "--ship-loss-db", type=float, default=argparse.SUPPRESS, help="仅机到舰链路附加损耗 dB"
+        )
         sub.add_argument("--trace", type=Path, help="外部 JSON 轨迹")
         sub.add_argument("--outage", nargs=2, type=int, metavar=("START", "END"))
         sub.add_argument("--provider", choices=("none", "rule", "tongji", "replay"), default="none")
         sub.add_argument("--model")
+        sub.add_argument(
+            "--low-kind",
+            choices=("energy", "mrlmn"),
+            default=argparse.SUPPRESS,
+            help="选择器训练或在线评估所绑定的低层模型，默认 energy",
+        )
+        sub.add_argument(
+            "--mix-schedule",
+            choices=("constant", "exp"),
+            default=argparse.SUPPRESS,
+            help="有效指导的动作混合系数，默认 exp",
+        )
         sub.add_argument("--replay", type=Path)
         sub.add_argument("--max-calls", type=int, default=0, help="整个进程的真实请求硬上限")
         sub.add_argument("--measured", action="store_true", help="在线组按实测接口耗时排队")
@@ -450,6 +495,12 @@ def parser():
             sub.add_argument("kind", choices=(*LOW, "selector"))
             sub.add_argument("--episodes", type=int, required=True)
             sub.add_argument("--low", type=Path)
+            sub.add_argument(
+                "--kd-schedule",
+                choices=("constant", "linear"),
+                default=argparse.SUPPRESS,
+                help="离线蒸馏系数，constant 始终使用 learning.kd[0]",
+            )
             sub.add_argument(
                 "--fused", action="store_true", help="在能量感知训练阶段使用教师混合行为策略"
             )
@@ -494,6 +545,20 @@ def main():
     c = config(args.config)
     if args.command == "static":
         return static(c)
+    for key in ("demand_mbps", "ship_loss_db"):
+        if hasattr(args, key):
+            value = getattr(args, key)
+            if not np.isfinite(value) or value < 0:
+                raise ValueError(f"{key} 必须是非负有限数")
+            c[key] = value
+    if hasattr(args, "kd_schedule"):
+        if args.kind not in ("mrlmn", "energy"):
+            raise ValueError("--kd-schedule 仅用于 mrlmn 或 energy 的离线训练")
+        c["learning"]["kd_schedule"] = args.kd_schedule
+    if hasattr(args, "mix_schedule"):
+        c["planner"]["mix_schedule"] = args.mix_schedule
+    if args.command == "train" and hasattr(args, "low_kind") and args.kind != "selector":
+        raise ValueError("训练时 --low-kind 仅用于 selector")
     if getattr(args, "battery_trigger", False):
         c["planner"]["trigger_battery_only"] = True
     if args.measured and args.provider != "tongji":

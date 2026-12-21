@@ -50,23 +50,31 @@ def run(*args):
 def missing_checkpoints(models: Path, selector: Path) -> list[str]:
     missing = []
     for kind in LOW:
-        if not (
-            (models / f"{kind}.pt").exists()
-            or (models / kind / f"{kind}.pt").exists()
-        ):
+        if not ((models / f"{kind}.pt").exists() or (models / kind / f"{kind}.pt").exists()):
             missing.append(str(models / kind / f"{kind}.pt"))
     if not selector.exists():
         missing.append(str(selector))
     return missing
 
 
-def train_stage(models: Path, episodes: int, seed: int, selector_seed: int, config=None):
+def train_stage(
+    models: Path,
+    episodes: int,
+    seed: int,
+    selector_seed: int,
+    config=None,
+    low_kind="energy",
+    kd_schedule="constant",
+    mix_schedule="exp",
+):
     """用本地 rule 教师按标准分组流程训练全部学习型检查点（零 API 调用）。"""
     common = ["--config", config] if config else []
     for kind in LOW:
         extra = [] if kind == "ippo" else ["--provider", "rule"]
+        if kind == low_kind:
+            extra += ["--kd-schedule", kd_schedule]
         if kind == "energy":
-            extra.append("--fused")
+            extra += ["--fused", "--mix-schedule", mix_schedule]
         run(
             "relay",
             "train",
@@ -101,7 +109,11 @@ def train_stage(models: Path, episodes: int, seed: int, selector_seed: int, conf
         "--provider",
         "rule",
         "--low",
-        models / "energy" / "energy.pt",
+        models / low_kind / f"{low_kind}.pt",
+        "--low-kind",
+        low_kind,
+        "--mix-schedule",
+        mix_schedule,
         "--out",
         models / "selector",
         *common,
@@ -164,6 +176,23 @@ def main():
         type=Path,
         help="选择器检查点，默认 <models>/selector/selector.pt",
     )
+    parser.add_argument(
+        "--low-kind",
+        choices=("energy", "mrlmn"),
+        default="energy",
+        help="选择器训练和在线组共用的低层检查点",
+    )
+    parser.add_argument(
+        "--kd-schedule",
+        choices=("constant", "linear"),
+        help="仅在 --train 时设置所选底座的蒸馏系数，默认 constant",
+    )
+    parser.add_argument(
+        "--mix-schedule",
+        choices=("exp", "constant"),
+        default="exp",
+        help="有效指导的动作混合权重，默认 exp",
+    )
     parser.add_argument("--scenario", choices=NAMES, default="S0", help="评估场景，默认 S0")
     parser.add_argument("--randomize", action="store_true", help="扰动评估场景，S0 始终固定")
     parser.add_argument(
@@ -174,9 +203,7 @@ def main():
     )
     parser.add_argument("--config", type=Path, help="可选配置文件，默认 maritime.json")
     parser.add_argument("--seed", type=int, default=300, help="评估种子，默认 300")
-    parser.add_argument(
-        "--repeats", type=int, default=1, help="重复次数（种子依次 +1），默认 1"
-    )
+    parser.add_argument("--repeats", type=int, default=1, help="重复次数（种子依次 +1），默认 1")
     parser.add_argument(
         "--provider",
         choices=("rule", "tongji", "replay"),
@@ -214,9 +241,7 @@ def main():
         help="训练回合数（与 relay.demo 一致，默认 4）",
     )
     parser.add_argument("--train-seed", type=int, default=11, help="低层训练种子，默认 11")
-    parser.add_argument(
-        "--selector-seed", type=int, default=25, help="选择器训练种子，默认 25"
-    )
+    parser.add_argument("--selector-seed", type=int, default=25, help="选择器训练种子，默认 25")
     args = parser.parse_args()
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -246,13 +271,24 @@ def main():
     if args.measured and args.provider != "tongji":
         parser.error("--measured 仅用于 --provider tongji")
 
+    if args.kd_schedule and not args.train:
+        parser.error("蒸馏只在训练时生效，--kd-schedule 需要配合 --train")
     if args.scenario == "S0":
         print("S0 为静态校验，--randomize 不改变它。如需接替和持续分簇测试，使用 --scenario S8。")
     if args.config:
         args.config = args.config.resolve()
     if args.train:
         print(f"[1/3] 训练检查点 -> {models}", flush=True)
-        train_stage(models, args.train_episodes, args.train_seed, args.selector_seed, args.config)
+        train_stage(
+            models,
+            args.train_episodes,
+            args.train_seed,
+            args.selector_seed,
+            args.config,
+            args.low_kind,
+            args.kd_schedule or "constant",
+            args.mix_schedule,
+        )
 
     missing = missing_checkpoints(models, selector)
     if missing:
@@ -266,6 +302,10 @@ def main():
         "run",
         "--scenarios",
         args.scenario,
+        "--low-kind",
+        args.low_kind,
+        "--mix-schedule",
+        args.mix_schedule,
         "--action-mode",
         args.action_mode,
         "--methods",

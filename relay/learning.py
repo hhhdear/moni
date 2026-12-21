@@ -42,6 +42,13 @@ def gae(rewards, values, done, gamma, lam):
     return advantage
 
 
+def kd_weight(learning, progress):
+    start, end = learning["kd"]
+    if learning.get("kd_schedule", "linear") == "constant":
+        return float(start)
+    return float(np.interp(progress, [0, 1], [start, end]))
+
+
 def blend(logits, mask, guide, mix):
     p = logits.masked_fill(~mask, -torch.inf).softmax(-1)
     weight = mix * (guide.sum(-1, keepdim=True) > 0)
@@ -92,7 +99,9 @@ class IPPO(nn.Module):
         if train:
             value = self.critic(obs[:, None])[:, 0, 0]
             labels = (
-                w.labels(self.kind == "mrlmn") if self.kind != "ippo" else np.full((w.n, 2), -1)
+                w.labels(self.kind == "mrlmn")
+                if self.kind not in ("ippo", "qippo")
+                else np.full((w.n, 2), -1)
             )
             self.buffer.append(
                 {
@@ -119,7 +128,7 @@ class IPPO(nn.Module):
         lr = np.interp(progress, [0, 1], l["lr"])
         for group in self.optimizer.param_groups:
             group["lr"] = float(lr)
-        kd = np.interp(progress, [0, 1], l["kd"])
+        kd = kd_weight(l, progress)
         data = {k: torch.stack([row[k] for row in self.buffer]) for k in self.buffer[0]}
         self.buffer.clear()
         adv = gae(data["reward"], data["value"], data["done"], l["gamma"], l["gae"])
@@ -164,9 +173,12 @@ class IPPO(nn.Module):
                         bc.mean().item(),
                     ]
                 )
-        return dict(
+        result = dict(
             zip(("loss", "gain", "value_mse", "kd", "bc"), np.mean(stats, axis=0), strict=True)
         )
+        if self.kind in ("energy", "mrlmn"):
+            result["kd_weight"] = kd
+        return result
 
 
 def summary(w):

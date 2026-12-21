@@ -5,7 +5,19 @@ from pathlib import Path
 
 import numpy as np
 
-NAMES = tuple(f"S{i}" for i in range(9))
+from .radio import network
+
+NAMES = tuple(f"S{i}" for i in range(12))
+PRESSURE = {"S9": "S5", "S10": "S7", "S11": "S8"}
+
+
+def reference(c):
+    """从默认初始几何和静水海况推导压力标尺，不使用测试轨迹。"""
+    x, boats = np.array(c["uav"], float), np.array(c["usv"], float)
+    net = network(x, boats, 0.2, dict(c, ship_loss_db=0.0), np.ones(len(x), bool), np.ones(len(x)))
+    demand = net.rates.mean() / len(boats)
+    margin = 10 * np.log10(net.ship.max()) - c["threshold_db"]
+    return float(demand), float(max(0, margin))
 
 
 def config(path=None):
@@ -33,6 +45,13 @@ def config(path=None):
         raise ValueError("无效的请求参数")
     if c["critical"] < (c["hover_w"] + c["tx_uav"] * c["duty"]) * c["dt"]:
         raise ValueError("临界电量必须足以悬停一个时隙")
+    if c["learning"].get("kd_schedule", "linear") not in ("constant", "linear") or p.get(
+        "mix_schedule", "exp"
+    ) not in ("exp", "constant"):
+        raise ValueError("无效的蒸馏或指导系数计划")
+    for key in ("demand_mbps", "ship_loss_db"):
+        if key in c and not (np.isfinite(c[key]) and c[key] >= 0):
+            raise ValueError(f"{key} 必须是非负有限数")
     return c
 
 
@@ -43,6 +62,17 @@ class Trace:
         n = c["slots"]
         self.name = scenario
         self.source = "synthetic"
+        # 外部输入仅使用显式指定的业务量/衰减，场景标签不改变物理条件。
+        demand, loss = reference(c) if scenario in PRESSURE and not trace else (0.0, 0.0)
+        self.demand_bps = (
+            c["demand_mbps"] * 1e6
+            if "demand_mbps" in c
+            else demand
+            if scenario in ("S9", "S11")
+            else 0.0
+        )
+        self.ship_loss_db = c.get("ship_loss_db", loss if scenario == "S10" else 0.0)
+        scenario = PRESSURE.get(scenario, scenario)
         self.boats = np.tile(np.array(c["usv"], float), (n, 1, 1))
         self.wave = np.full(n, 0.2)
         self.outage = np.zeros(n, bool)
