@@ -15,6 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from relay.provider import model_id_arg
 from relay.qos import QOS_POLICIES
 from relay.scenarios import NAMES
 
@@ -202,7 +203,9 @@ def main():
         default="rule",
         help="在线方法使用的教师后端，默认 rule（不发网络请求）",
     )
-    parser.add_argument("--model", help="真实/回放后端所需的模型 ID")
+    parser.add_argument(
+        "--model", type=model_id_arg, help="平台模型 ID，密钥只通过 TONGJI_API_KEY 设置"
+    )
     parser.add_argument("--replay", type=Path, help="replay 后端的事件文件")
     parser.add_argument(
         "--max-calls",
@@ -245,7 +248,7 @@ def main():
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     out = args.out or ROOT / "results" / f"{args.scenario.lower()}-all-{stamp}"
     if out.exists() and any(out.iterdir()):
-        parser.error(f"输出目录非空，请指定新的 --out: {out}")
+        parser.error(f"输出目录 {out} 非空。去掉 --out 可自动新建带时间戳的目录，保留原 --models。")
 
     kinds = QOS_POLICIES if args.low_kind == "both" else (args.low_kind,)
     qos = kinds[0] in QOS_POLICIES
@@ -293,14 +296,19 @@ def main():
     for kind in kinds:
         selector = selectors[kind]
         if training and selector.parent.exists() and any(selector.parent.iterdir()):
-            parser.error(f"选择器目录已存在，复用时去掉训练选项，或改用新目录 {selector.parent}")
+            parser.error(
+                f"选择器目录 {selector.parent} 已存在。复用已有权重时保留原 --models，"
+                "去掉 --train-selector 和 --train。"
+            )
         if not args.train:
-            required = [checkpoint(models, low) for low in low_models(kind)]
-            if not training:
-                required.append(selector)
-            for file in required:
+            for low in low_models(kind):
+                file = checkpoint(models, low)
                 if not file.is_file():
-                    parser.error(f"缺少 {file}。已有低层时可加 --train-selector，否则用 --train")
+                    parser.error(
+                        f"缺少低层模型 {file}。请用 --models 指向原模型目录，重新训练才用 --train。"
+                    )
+            if not training and not selector.is_file():
+                parser.error(f"缺少选择器 {selector}。首次使用已有低层时可加 --train-selector。")
         elif any(checkpoint(models, low).exists() for low in low_models(kind)):
             parser.error("低层检查点已存在，请改用 --train-selector 或另选新目录")
     if training:

@@ -28,17 +28,22 @@ python run_s0_all.py --scenario S11 --randomize --seed 300 --low-kind both --mod
 
 ### 使用本地已配置的同济接口
 
-仅在接受调用预算后运行。读取已有环境变量 `TONGJI_API_KEY`。下面的 64 是一次完整评估的调用次数上限示例。若跳过上面的本地试跑且尚无选择器，在本命令中加 `--train-selector`。
+仅在接受调用预算后运行。程序从环境变量 [TONGJI_API_KEY](README.md#同济平台接入) 读取密钥。`--model` 只填平台提供的模型 ID，示例名称请按账号可用模型替换。下面的 64 是一次完整评估的调用次数上限示例。若跳过上面的本地试跑且尚无选择器，在本命令中加 `--train-selector`。
 
 ```powershell
-$model = Read-Host "请输入同济平台模型 ID"
-python run_s0_all.py --scenario S11 --randomize --seed 300 --low-kind both --models results/s11_test/models11 --mix-schedule constant --provider tongji --model "$model" --max-calls 64 --out results/s11_qos_llm
+python run_s0_all.py --scenario S11 --randomize --seed 300 --low-kind both --models results/s11_test/models11 --mix-schedule constant --provider tongji --model "DeepSeek-V4.1-Flash" --max-calls 64 --plot
 ```
 
 - `both` 分开运行两组，每组含自主基线、`periodic`、`event`、`memory`、`online`。单独运行时改为 `--low-kind cfppo` 或 `--low-kind qippo`。两组均无需原 IPPO 权重。与压力测试一致，默认低层取最大概率动作，高层按策略采样。
 - 默认每个在线方法每条轨迹最多请求 8 次。两组平分总上限，奇数向下取整。一次评估两组上限为 2 × 4 × 8 = 64，单组上限为 32。若调低预算，下一次请求会在超过上限前终止实验。增加 `--repeats` 时按预算决定是否相应提高总上限。默认模拟延迟 2 个时隙，实测延迟加 `--measured`。
-- 在 `--out` 下分别查看 `cfppo/summary.csv`、`qippo/summary.csv` 及各自的 `report/paired.csv`。只运行一种底座时直接在输出目录下查看。可加 `--plot` 绘图，每次运行请使用新的输出目录。
+- 省略 `--out` 会自动新建 `results/s11-all-时间戳/`。在输出目录下分别查看 `cfppo/summary.csv`、`qippo/summary.csv` 及各自的 `report/paired.csv`。只运行一种底座时直接在输出目录下查看。可加 `--plot` 绘图。
 - 判断整体效果，对照 `online-cfppo` 或 `online-qippo`。判断在线学习的额外贡献，对照 `online-memory`。例如 `qos_met` 的差值乘以 100 得到达标率相差的百分点。还应检查请求数、有效方案数、选择次数和更新次数。
+
+### 接口出错后如何重跑
+
+若两个选择器均已生成，保留原 `--models`，去掉 `--train-selector` 和 `--out`，用上面的命令重跑即可。每次命令的请求计数会重新开始。不要将已有权重的路径换成空目录。
+
+若误把密钥传给 `--model`，请在平台撤销并更换密钥。旧版本可能已在终端输出和评估目录的 `settings.json` 中记录该参数，请勿上传含密钥的日志或设置。新版会在启动实验前拦截与环境变量一致或形似常见密钥的模型名。
 
 ## 指导如何生效
 

@@ -332,12 +332,13 @@ python -m relay run --scenarios S0 --seed 300 `
 
 ## 同济平台接入
 
-密钥只放在运行 Python 的进程环境变量 **TONGJI_API_KEY**，代码不读取 `.env`，也不要写进源码、配置、命令行参数或 Git。PowerShell 设置示例：
+密钥只放在运行 Python 的进程环境变量 **TONGJI_API_KEY**，代码不读取 `.env`，也不要写进源码、配置、命令行参数或 Git。PowerShell 可在当前窗口用以下命令隐藏输入，提示出现后只输入密钥。运行实验时在 `--model` 后直接写模型 ID。
 
 ```powershell
-$env:TONGJI_API_KEY = "你的密钥"
-$env:MODEL = "DeepSeek-V4.1-Flash"
+$env:TONGJI_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "同济 API Key" -AsSecureString)).Password
 ```
+
+如果曾在 `--model` 后误填真实密钥，请立即在平台撤销并更换。旧版日志和实验目录的 `settings.json` 可能包含该值。请勿分享这些文件。
 
 接口地址硬编码在 `relay/provider.py`：`https://agi.tongji.edu.cn/v1/chat/completions`。真实调用需要显式指定 `--provider tongji --model "<模型ID>" --max-calls <正数>`。调用上限按**每条命令的整个进程**计算，包含所有方法、场景和回合；每次新命令重新计数。上限是请求数，不限制平台资费。程序拒绝 HTTP 重定向，且不会自动重试。
 

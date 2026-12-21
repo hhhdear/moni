@@ -1,5 +1,6 @@
 """显式启用的同济接口与独立的本地规则对照，不自动切换后端。"""
 
+import argparse
 import hashlib
 import json
 import os
@@ -10,6 +11,28 @@ from urllib import error, request
 from .plans import eligible, search
 
 ENDPOINT = "https://agi.tongji.edu.cn/v1/chat/completions"
+
+
+def validate_model_id(value):
+    """模型 ID 会写入实验设置和结果。禁止把凭据当作模型名。"""
+    model = value.strip()
+    key = os.getenv("TONGJI_API_KEY", "").strip()
+    if not model:
+        raise ValueError("--model 需要平台模型 ID")
+    if model == key or model.lower().startswith(("sk-", "bearer ")):
+        raise ValueError(
+            "--model 疑似填入了密钥。请填平台模型 ID，密钥仅通过环境变量 "
+            "TONGJI_API_KEY 设置。若误填了真实密钥，请撤销并更换。"
+        )
+    return model
+
+
+def model_id_arg(value):
+    try:
+        return validate_model_id(value)
+    except ValueError as exc:
+        # argparse 会在普通 ValueError 后自动回显原参数。
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 
 class NoRedirect(request.HTTPRedirectHandler):
@@ -86,6 +109,8 @@ def payload(w, memory, baseline, model):
 
 class Provider:
     def __init__(self, mode="none", model=None, limit=0, replay=None):
+        if model is not None:
+            model = validate_model_id(model)
         self.mode, self.model, self.limit, self.used = mode, model, limit, 0
         self.records = {}
         if mode == "tongji" and not (model and limit > 0 and os.getenv("TONGJI_API_KEY")):
@@ -129,17 +154,10 @@ class Provider:
             # 强制空代理，避免 urllib 拾取系统代理
             proxy_handler = request.ProxyHandler({})
             opener = request.build_opener(proxy_handler, NoRedirect())
-            print("[DEBUG] Start sending request")
-            with opener.open(
-                req, timeout=w.c["planner"].get("http_timeout", 300)
-            ) as resp:
-                print("[DEBUG] HTTP status:", resp.status)
-                raw = resp.read()
-                print("[DEBUG] Raw response:", raw.decode("utf-8", errors="replace"))
-                response = json.loads(raw)
+            with opener.open(req, timeout=w.c["planner"].get("http_timeout", 300)) as resp:
+                response = json.loads(resp.read())
                 meta["tokens"] = response.get("usage", {}).get("total_tokens")
                 text = response["choices"][0]["message"]["content"].strip()
-                print("[DEBUG] Model raw content:", text)
 
                 stripped = text.removeprefix("```json").removesuffix("```").strip()
                 parsed = json.loads(
@@ -154,21 +172,22 @@ class Provider:
                 meta["proposals"] = plans
                 return plans, meta
         except error.HTTPError as exc:
-            print(f"[DEBUG] HTTPError: {exc.code}")
-            if exc.code in (400, 401, 403, 404, 429):
+            if exc.code == 400:
+                raise RuntimeError(
+                    "同济接口返回 HTTP 400，请核对 --model 是否为平台模型 ID，以及模型是否支持当前请求参数。"
+                    "密钥只放在环境变量 TONGJI_API_KEY 中。"
+                ) from None
+            if exc.code in (401, 403, 404, 429):
                 raise RuntimeError(
                     f"同济接口返回 HTTP {exc.code}，请核对接口协议、权限、模型和额度"
                 ) from None
             meta["status"] = f"http_{exc.code}"
             return [], meta
         except Exception as exc:
-            print(f"[DEBUG] Exception caught: {type(exc).__name__}, msg: {exc}")
             meta["status"] = type(exc).__name__
             return [], meta
         finally:
             meta["wall_seconds"] = time.monotonic() - start
-
-
 
 
 def reject_number(value):

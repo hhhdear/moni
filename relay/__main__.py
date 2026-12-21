@@ -15,7 +15,7 @@ from .experiment import episode, metrics
 from .learning import IPPO, Selector
 from .online import ONLINE, validate
 from .progress import Progress
-from .provider import Provider
+from .provider import Provider, model_id_arg
 from .qos import QOS_POLICIES
 from .scenarios import NAMES, Trace, config
 from .world import World
@@ -460,7 +460,7 @@ def parser():
     root = argparse.ArgumentParser(description="远海多跳网络实验，默认不访问任何模型服务")
     commands = root.add_subparsers(dest="command", required=True)
     probe = commands.add_parser("probe", help="仅发送一条真实 S0 部署请求")
-    probe.add_argument("--model", required=True)
+    probe.add_argument("--model", required=True, type=model_id_arg)
     probe.add_argument("--max-calls", type=int, choices=[1], required=True)
     for command in ("static", "train", "run"):
         sub = commands.add_parser(command)
@@ -480,7 +480,7 @@ def parser():
         sub.add_argument("--trace", type=Path, help="外部 JSON 轨迹")
         sub.add_argument("--outage", nargs=2, type=int, metavar=("START", "END"))
         sub.add_argument("--provider", choices=("none", "rule", "tongji", "replay"), default="none")
-        sub.add_argument("--model")
+        sub.add_argument("--model", type=model_id_arg)
         sub.add_argument(
             "--low-kind",
             choices=("energy", "mrlmn", *QOS_POLICIES),
