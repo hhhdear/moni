@@ -73,7 +73,7 @@ class TestController(unittest.TestCase):
 
     def test_timeout_and_budget(self):
         self.c["slots"] = 15
-        self.p.update(delay=8, budget=1)
+        self.p.update(delay=8, timeout=6, budget=1)
         agent = IPPO(self.w, "energy")
         rows, events = episode(self.c, self.t, "online", agent, Selector(self.c), Provider("rule"))
         self.assertEqual([e["kind"] for e in events], ["request", "response"])

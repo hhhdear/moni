@@ -13,6 +13,7 @@ import torch
 from .experiment import episode, metrics
 from .learning import IPPO, Selector
 from .online import ONLINE, validate
+from .progress import Progress
 from .provider import Provider
 from .scenarios import NAMES, Trace, config
 from .world import World
@@ -57,8 +58,29 @@ def append(path, items):
 def output(args, c):
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
+    settings_path = out / "settings.json"
     if any(out.iterdir()):
-        raise ValueError("输出目录非空，请为本次运行指定新的 --out")
+        if not getattr(args, "resume", False):
+            raise ValueError("输出目录非空，请为本次运行指定新的 --out，或加 --resume 续跑")
+        if not settings_path.exists():
+            raise ValueError("无法续跑：输出目录缺少 settings.json")
+        old = json.loads(settings_path.read_text(encoding="utf8"))
+        saved_args = old.get("args", {})
+        ignore = {"resume", "progress"}
+        current_args = json.loads(dump(vars(args)))
+        current_args = {k: v for k, v in current_args.items() if k not in ignore}
+        saved_args = {k: v for k, v in saved_args.items() if k not in ignore}
+        path_keys = ("config", "out", "trace", "replay", "models", "selector", "low")
+        for key in path_keys:
+            for value in (saved_args, current_args):
+                if value.get(key) is not None:
+                    value[key] = str(Path(value[key]).resolve())
+        if old.get("config") != c or saved_args != current_args:
+            raise ValueError(
+                "无法续跑：当前配置或命令行参数与 settings.json 不一致，"
+                "请使用与上次完全相同的参数并加 --resume"
+            )
+        return out
     (out / "settings.json").write_text(
         dump(
             {
@@ -72,6 +94,39 @@ def output(args, c):
         encoding="utf8",
     )
     return out
+
+
+def read_rows(path):
+    if not path.exists():
+        return []
+    with path.open(encoding="utf8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def truncate_jsonl(path, max_episode):
+    if not path.exists():
+        return
+    keep = []
+    for line in path.read_text(encoding="utf8").splitlines():
+        if not line.strip():
+            continue
+        item = json.loads(line)
+        if "episode" not in item or int(item["episode"]) <= max_episode:
+            keep.append(line)
+    path.write_text("".join(line + "\n" for line in keep), encoding="utf8")
+
+
+def run_key(row):
+    return (row["scenario"], str(row["seed"]), row["method"])
+
+
+def remove_path(path):
+    if path.is_dir():
+        for child in sorted(path.iterdir(), key=lambda p: p.is_dir(), reverse=True):
+            remove_path(child)
+        path.rmdir()
+    elif path.exists():
+        path.unlink()
 
 
 def scenario(args, c, name, seed):
@@ -135,9 +190,66 @@ def train(args, c, provider):
     learner = selector or low
     log = []
     sum_valid = 0
-    for i in range(args.episodes):
+    start = 0
+    progress = Progress(args.episodes, args.kind, enabled=getattr(args, "progress", True))
+    if getattr(args, "resume", False):
+        checkpoint = out / (args.kind + ".pt")
+        csv_log = read_rows(out / "training.csv")
+        if not checkpoint.exists():
+            if csv_log or (out / "training.jsonl").exists() or (out / "events.jsonl").exists():
+                raise ValueError(
+                    "无法续跑训练：缺少检查点 .pt 文件，请换新的 --out 重新训练"
+                )
+            print(f"续跑训练 {args.kind}：尚无进度，从头开始", flush=True)
+        else:
+            state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+            origin_saved = state.get("origin", {})
+            start = int(
+                origin_saved.get("episodes")
+                or (int(float(csv_log[-1]["episode"])) if csv_log else 0)
+            )
+            log = [row for row in csv_log if int(float(row["episode"])) <= start]
+            if not log and (out / "training.jsonl").exists():
+                entries = [
+                    json.loads(line)
+                    for line in (out / "training.jsonl").read_text(encoding="utf8").splitlines()
+                    if line.strip()
+                ]
+                log = [entry for entry in entries if int(entry.get("episode", 0)) <= start]
+            if log:
+                write_csv(out / "training.csv", log)
+            truncate_jsonl(out / "training.jsonl", start)
+            truncate_jsonl(out / "events.jsonl", start)
+            lines = (
+                (out / "events.jsonl").read_text(encoding="utf8").splitlines()
+                if (out / "events.jsonl").exists()
+                else []
+            )
+            for line in lines:
+                if not line.strip():
+                    continue
+                event = json.loads(line)
+                if event.get("episode", 0) <= start:
+                    sum_valid += int(event.get("valid", 0))
+            learner.load_state_dict(state["state"])
+            if "optimizer" in state:
+                learner.optimizer.load_state_dict(state["optimizer"])
+            if "rng" in state:
+                torch.set_rng_state(state["rng"])
+            if high:
+                selector.decisions = int(origin_saved.get("updates") or 0)
+                if state.get("selector_rng") is not None:
+                    selector.rng.set_state(state["selector_rng"])
+            progress.done = min(args.episodes, start)
+            if start >= args.episodes:
+                progress.finish("already complete")
+                return
+            if start:
+                print(f"续跑训练 {args.kind}：从第 {start + 1}/{args.episodes} 回合继续", flush=True)
+    for i in range(start, args.episodes):
         name = args.scenarios[i % len(args.scenarios)]
         trace = scenario(args, c, name, args.seed + i)
+        progress.begin(f"episode {i + 1}/{args.episodes} {name}")
         rows, events = episode(
             c,
             trace,
@@ -159,7 +271,7 @@ def train(args, c, provider):
             report["total_decisions"] = selector.decisions
         log.append(report)
         append(out / "training.jsonl", [report])
-        if update and (i + 1 == args.episodes or (i + 1) % 100 == 0):
+        if update:
             write_csv(out / "training.csv", log)
             origin.update(
                 episodes=i + 1,
@@ -174,15 +286,25 @@ def train(args, c, provider):
                 continue
             file = out / (args.kind + ".pt")
             torch.save(
-                {"kind": args.kind, "state": learner.state_dict(), "origin": origin},
+                {
+                    "kind": args.kind,
+                    "state": learner.state_dict(),
+                    "origin": origin,
+                    "optimizer": learner.optimizer.state_dict(),
+                    "rng": torch.get_rng_state(),
+                    "selector_rng": selector.rng.get_state() if selector else None,
+                },
                 file.with_suffix(".tmp"),
             )
             file.with_suffix(".tmp").replace(file)
         if update:
-            print(
-                f"{args.kind} {i + 1}/{args.episodes} P2={report['objective']:.4f} API={provider.used}",
-                flush=True,
+            progress.advance(
+                f"episode {i + 1}/{args.episodes} {name}",
+                detail=f"P2={report['objective']:.4f} API={provider.used}",
             )
+        else:
+            progress.done = min(args.episodes, i + 1)
+    progress.finish()
 
 
 def sha(file):
@@ -196,8 +318,27 @@ def run(args, c, provider):
         raise ValueError("学习组需要 --models 检查点目录")
     if args.trace and (args.repeats != 1 or len(args.scenarios) != 1):
         raise ValueError("外部轨迹每次只评估一个场景和一条输入")
+    if getattr(args, "resume", False) and args.provider == "tongji":
+        print(
+            "注意：--max-calls 是本进程上限；续跑时会重新计数，"
+            "请根据平台剩余额度自行设置。",
+            flush=True,
+        )
     out = output(args, c)
-    result = []
+    existing = {}
+    if getattr(args, "resume", False):
+        existing = {run_key(row): row for row in read_rows(out / "summary.csv")}
+        print(f"续跑：已有 {len(existing)} 个已完成结果，将跳过并继续剩余任务", flush=True)
+    total = len(args.scenarios) * args.repeats * len(args.methods)
+    progress = Progress(total, "run", enabled=getattr(args, "progress", True))
+    progress.done = sum(
+        1
+        for name in args.scenarios
+        for seed in range(args.seed, args.seed + args.repeats)
+        for method in args.methods
+        if (name, str(seed), method) in existing
+    )
+    result = list(existing.values())
     for name in args.scenarios:
         for seed in range(args.seed, args.seed + args.repeats):
             trace = scenario(args, c, name, seed)
@@ -208,6 +349,10 @@ def run(args, c, provider):
                 )
             ).hexdigest()
             for method in args.methods:
+                key = (name, str(seed), method)
+                if key in existing:
+                    continue
+                progress.begin(f"{name} seed={seed} {method}")
                 low = selector = None
                 low_id = origin = high_origin = None
                 if method in LOW or method in ONLINE:
@@ -230,6 +375,8 @@ def run(args, c, provider):
                     c, trace, method, low, selector, provider, False, args.measured
                 )
                 path = out / name / str(seed) / method
+                if path.exists():
+                    remove_path(path)
                 path.mkdir(parents=True)
                 write_csv(path / "slots.csv", rows)
                 append(path / "events.jsonl", events)
@@ -251,11 +398,12 @@ def run(args, c, provider):
                     **metrics(rows, events, c),
                 )
                 result.append(s)
-                print(
-                    f"{name} seed={seed} {method} P2={s['objective']:.4f} loss={s['loss_boat_seconds']} boat-s",
-                    flush=True,
-                )
                 write_csv(out / "summary.csv", result)
+                progress.advance(
+                    f"{name} seed={seed} {method}",
+                    detail=f"P2={s['objective']:.4f} loss={s['loss_boat_seconds']} boat-s",
+                )
+    progress.finish()
 
 
 def parser():
@@ -280,6 +428,18 @@ def parser():
         sub.add_argument("--replay", type=Path)
         sub.add_argument("--max-calls", type=int, default=0, help="整个进程的真实请求硬上限")
         sub.add_argument("--measured", action="store_true", help="在线组按实测接口耗时排队")
+        sub.add_argument(
+            "--resume",
+            action="store_true",
+            help="输出目录已有结果时，校验 settings.json 一致后跳过已完成项继续运行",
+        )
+        sub.add_argument(
+            "--no-progress",
+            dest="progress",
+            action="store_false",
+            help="关闭终端进度条",
+        )
+        sub.set_defaults(progress=True)
         if command == "train":
             sub.add_argument("kind", choices=(*LOW, "selector"))
             sub.add_argument("--episodes", type=int, required=True)

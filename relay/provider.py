@@ -95,6 +95,7 @@ class Provider:
             raise ValueError(self.mode)
         if self.used >= self.limit:
             raise RuntimeError("进程累计调用次数已达 --max-calls，停止实验，避免不完整结果参与对比")
+
         req = request.Request(
             ENDPOINT,
             data=body,
@@ -106,34 +107,49 @@ class Provider:
         self.used += 1
         start = time.monotonic()
         try:
-            with request.build_opener(NoRedirect()).open(
-                req, timeout=w.c["dt"] * w.c["planner"]["timeout"]
+            # 强制空代理，避免 urllib 拾取系统代理
+            proxy_handler = request.ProxyHandler({})
+            opener = request.build_opener(proxy_handler, NoRedirect())
+            print("[DEBUG] Start sending request")
+            with opener.open(
+                req, timeout=w.c["planner"].get("http_timeout", 300)
             ) as resp:
-                response = json.loads(resp.read())
-            meta["tokens"] = response.get("usage", {}).get("total_tokens")
-            text = response["choices"][0]["message"]["content"].strip()
-            plans = json.loads(
-                text.removeprefix("```json").removesuffix("```").strip(),
-                parse_constant=reject_number,
-            )["plans"]
-            if not isinstance(plans, list):
-                raise TypeError
-            plans = plans[: w.c["planner"]["candidates"]]
-            json.dumps(plans, allow_nan=False)
-            meta["proposals"] = plans
-            return plans, meta
+                print("[DEBUG] HTTP status:", resp.status)
+                raw = resp.read()
+                print("[DEBUG] Raw response:", raw.decode("utf-8", errors="replace"))
+                response = json.loads(raw)
+                meta["tokens"] = response.get("usage", {}).get("total_tokens")
+                text = response["choices"][0]["message"]["content"].strip()
+                print("[DEBUG] Model raw content:", text)
+
+                stripped = text.removeprefix("```json").removesuffix("```").strip()
+                parsed = json.loads(
+                    stripped,
+                    parse_constant=reject_number,
+                )
+                plans = parsed["plans"]
+                if not isinstance(plans, list):
+                    raise TypeError("plans must be list")
+                plans = plans[: w.c["planner"]["candidates"]]
+                json.dumps(plans, allow_nan=False)
+                meta["proposals"] = plans
+                return plans, meta
         except error.HTTPError as exc:
+            print(f"[DEBUG] HTTPError: {exc.code}")
             if exc.code in (400, 401, 403, 404, 429):
                 raise RuntimeError(
                     f"同济接口返回 HTTP {exc.code}，请核对接口协议、权限、模型和额度"
                 ) from None
             meta["status"] = f"http_{exc.code}"
             return [], meta
-        except (OSError, KeyError, AttributeError, TypeError, ValueError, IndexError) as exc:
+        except Exception as exc:
+            print(f"[DEBUG] Exception caught: {type(exc).__name__}, msg: {exc}")
             meta["status"] = type(exc).__name__
             return [], meta
         finally:
             meta["wall_seconds"] = time.monotonic() - start
+
+
 
 
 def reject_number(value):

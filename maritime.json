@@ -21,12 +21,12 @@
     "high_hidden":64,"actor_lr":0.0001,"critic_lr":0.0003,"temperature":1
   },
   "planner": {
-    "delay":2, "timeout":6, "cooldown":5, "max_gap":60, "period":30, "budget":8,
+    "delay":2, "timeout":60, "cooldown":5, "max_gap":60, "period":30, "budget":8,
     "teacher_period":60,"wave_change":0.30,"coverage_drop":0.15,
     "distribution_change":0.20, "reward_drop":0.20, "window":10,
     "history":100, "retrieve":3, "candidates":3,"horizon":60,
     "cost":[0.4,0.35,0.25], "grid":100, "heights":[90,120,150],
     "tolerance":[75,7.5], "distill_temp":1, "mix":0.30,"decay":60,
-    "generation_temp":0.2
+    "generation_temp":0.2, "http_timeout":300
   }
 }
