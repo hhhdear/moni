@@ -172,6 +172,8 @@ class Controller:
             "end": w.slot - 1,
             "coverage": a["coverage"] / a["steps"],
         }
+        if self.selector.qos:
+            info.update(qos_met=a["met"] / a["steps"], qos_fill=a["fill"] / a["steps"])
         if self.use_memory:
             self.memory.append(info)
         self.events.append(
@@ -232,6 +234,8 @@ class Controller:
             "state": summary(w).tolist(),
             "sum": 0.0,
             "coverage": 0.0,
+            "met": 0.0,
+            "fill": 0.0,
         }
         event.update(
             choice=idx,
@@ -261,10 +265,14 @@ class Controller:
         return guide, weight
 
     def observe(self, row):
-        self.recent.append(row["objective"])
+        reward = row["qos_score"] if self.selector.qos else row["objective"]
+        self.recent.append(reward)
         a = self.active
         if a is not None:
-            a["sum"] += row["objective"]
+            a["sum"] += reward
             a["coverage"] += row["coverage"]
-            a["total"] += self.selector.gamma ** a["steps"] * row["objective"]
+            if self.selector.qos:
+                a["met"] += row["qos_met"]
+                a["fill"] += row["qos_fill"]
+            a["total"] += self.selector.gamma ** a["steps"] * reward
             a["steps"] += 1

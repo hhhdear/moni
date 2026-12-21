@@ -16,10 +16,11 @@ from .learning import IPPO, Selector
 from .online import ONLINE, validate
 from .progress import Progress
 from .provider import Provider
+from .qos import QOS_POLICIES
 from .scenarios import NAMES, Trace, config
 from .world import World
 
-AUTONOMOUS = ("ippo", "qippo", "cfppo")
+AUTONOMOUS = ("ippo", *QOS_POLICIES)
 LOW = (*AUTONOMOUS, "mrlmn", "energy")
 METHODS = ("hover", "greedy", "qos_greedy", "uniform", *LOW, *ONLINE)
 
@@ -168,6 +169,14 @@ def load_model(path, model, expected):
     return data["origin"]
 
 
+def load_selector(path, c, kind, low_id):
+    selector = Selector(c, kind)
+    origin = load_model(path, selector, "selector")
+    if origin["low_sha"] != low_id or origin.get("low_kind", kind) != kind:
+        raise ValueError(f"{kind} 选择器训练时的低层检查点不一致")
+    return selector, origin
+
+
 def make_policy(world, kind):
     return CounterfactualPPO(world) if kind == "cfppo" else IPPO(world, kind)
 
@@ -198,7 +207,10 @@ def train(args, c, provider):
             raise ValueError(f"训练选择器需要 --low {low_kind}.pt")
         origin["low"] = load_model(args.low, low, low_kind)
         origin["low_sha"] = sha(args.low)
-    selector = Selector(c) if high else None
+        low.action_mode = getattr(args, "action_mode", "sample")
+        origin["low_action_mode"] = low.action_mode
+        origin["selector_reward"] = "qos_score" if low_kind in QOS_POLICIES else "objective"
+    selector = Selector(c, low_kind) if high else None
     learner = selector or low
     log = []
     sum_valid = 0
@@ -216,6 +228,8 @@ def train(args, c, provider):
         else:
             state = torch.load(checkpoint, map_location="cpu", weights_only=True)
             origin_saved = state.get("origin", {})
+            if high and origin_saved.get("low_sha") != origin["low_sha"]:
+                raise ValueError("续训选择器时低层检查点已改变")
             start = int(
                 origin_saved.get("episodes")
                 or (int(float(csv_log[-1]["episode"])) if csv_log else 0)
@@ -384,10 +398,7 @@ def run(args, c, provider):
                     origin = load_model(file, low, kind)
                     low.action_mode = getattr(args, "action_mode", "sample")
                 if method in ONLINE:
-                    selector = Selector(c)
-                    high_origin = load_model(args.selector, selector, "selector")
-                    if high_origin["low_sha"] != low_id:
-                        raise ValueError("选择器训练时的低层检查点不一致")
+                    selector, high_origin = load_selector(args.selector, c, kind, low_id)
                 torch.manual_seed(seed)
                 if selector:
                     selector.rng.manual_seed(seed)
@@ -414,6 +425,12 @@ def run(args, c, provider):
                     measured=args.measured if selector else None,
                     selector_train_episodes=high_origin.get("episodes") if selector else None,
                     selector_train_updates=high_origin.get("updates") if selector else None,
+                    selector_reward=high_origin.get("selector_reward", "objective")
+                    if selector
+                    else None,
+                    selector_train_action_mode=high_origin.get("low_action_mode", "sample")
+                    if selector
+                    else None,
                     low_kind=kind if origin else None,
                     kd_schedule=origin.get("kd_schedule", "linear")
                     if origin and kind in ("mrlmn", "energy")
@@ -466,7 +483,7 @@ def parser():
         sub.add_argument("--model")
         sub.add_argument(
             "--low-kind",
-            choices=("energy", "mrlmn"),
+            choices=("energy", "mrlmn", *QOS_POLICIES),
             default=argparse.SUPPRESS,
             help="选择器训练或在线评估所绑定的低层模型，默认 energy",
         )
@@ -495,6 +512,12 @@ def parser():
             sub.add_argument("kind", choices=(*LOW, "selector"))
             sub.add_argument("--episodes", type=int, required=True)
             sub.add_argument("--low", type=Path)
+            sub.add_argument(
+                "--action-mode",
+                choices=("sample", "argmax"),
+                default=argparse.SUPPRESS,
+                help="仅训练选择器时设置冻结低层的动作模式，默认 sample",
+            )
             sub.add_argument(
                 "--kd-schedule",
                 choices=("constant", "linear"),
@@ -557,8 +580,10 @@ def main():
         c["learning"]["kd_schedule"] = args.kd_schedule
     if hasattr(args, "mix_schedule"):
         c["planner"]["mix_schedule"] = args.mix_schedule
-    if args.command == "train" and hasattr(args, "low_kind") and args.kind != "selector":
-        raise ValueError("训练时 --low-kind 仅用于 selector")
+    if args.command == "train" and args.kind != "selector" and (
+        hasattr(args, "low_kind") or hasattr(args, "action_mode")
+    ):
+        raise ValueError("训练时 --low-kind 和 --action-mode 仅用于 selector")
     if getattr(args, "battery_trigger", False):
         c["planner"]["trigger_battery_only"] = True
     if args.measured and args.provider != "tongji":

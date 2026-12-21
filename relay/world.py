@@ -4,7 +4,7 @@ from collections import deque
 
 import numpy as np
 
-from .qos import allocate, bonus, service
+from .qos import QOS_POLICIES, allocate, bonus, service
 from .radio import links, network, quality
 
 
@@ -43,7 +43,9 @@ def safe_mask(x, moves, c):
 
 
 class World:
-    def __init__(self, c, trace):
+    def __init__(self, c, trace, *, online_kind=None):
+        self.online_kind = online_kind
+        self.qos_planning = online_kind in QOS_POLICIES
         self.c = dict(c, ship_loss_db=trace.ship_loss_db)
         self.trace = trace
         self.demand = trace.demand_bps

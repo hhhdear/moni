@@ -7,6 +7,8 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
+from .qos import QOS_POLICIES
+
 
 class IndependentLinear(nn.Module):
     """Batch independent networks in one operation. No shared weights."""
@@ -96,6 +98,8 @@ class IPPO(nn.Module):
         a = probs.argmax(-1) if not train and self.action_mode == "argmax" else dist.sample()
         if not train:
             self.diagnostics = distribution_stats(dist, mask)
+            autonomous = logits.masked_fill(~mask, -torch.inf).argmax(-1)
+            self.diagnostics["guide_changed_top"] = bool((probs.argmax(-1) != autonomous).any())
         if train:
             value = self.critic(obs[:, None])[:, 0, 0]
             labels = (
@@ -183,7 +187,7 @@ class IPPO(nn.Module):
 
 def summary(w):
     q = np.quantile(w.energy / w.c["capacity"], [0, 0.25, 0.5, 0.75, 1])
-    return np.r_[
+    stats = np.r_[
         q,
         w.wave,
         w.risk.max(),
@@ -192,14 +196,19 @@ def summary(w):
         w.slot / w.c["slots"],
         np.mean(w.boats[:, :2], 0) / np.asarray(w.c["upper"][:2]),
         np.std(w.boats[:, :2], 0) / np.asarray(w.c["upper"][:2]),
-    ].astype("float32")
+    ]
+    if w.qos_planning:
+        stats = np.r_[stats, w.demand / w.c["learning"]["ref_bps"], w.met, w.fill]
+    return stats.astype("float32")
 
 
 class Selector(nn.Module):
     """在线学习仅更新这两个网络。模型输出和低层网络均无反向传播。"""
 
-    def __init__(self, c):
+    def __init__(self, c, low_kind="energy"):
         super().__init__()
+        self.low_kind = low_kind
+        self.qos = low_kind in QOS_POLICIES
         l = c["learning"]
         h = l["high_hidden"]
 
@@ -208,8 +217,9 @@ class Selector(nn.Module):
                 nn.Linear(d, h), nn.Tanh(), nn.Linear(h, h), nn.Tanh(), nn.Linear(h, 1)
             )
 
-        self.actor = mlp(14 + 6)
-        self.critic = mlp(14)
+        state_dim, plan_dim = (17, 8) if self.qos else (14, 6)
+        self.actor = mlp(state_dim + plan_dim)
+        self.critic = mlp(state_dim)
         self.temp = l["temperature"]
         self.gamma = l["gamma"]
         self.grad = l["grad"]

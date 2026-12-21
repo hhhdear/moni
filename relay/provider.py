@@ -55,6 +55,25 @@ def payload(w, memory, baseline, model):
         f"Return up to {p['candidates']} distinct proposals for coverage, "
         "low travel cost and redundancy around vulnerable nodes. No explanations."
     )
+    if w.qos_planning:
+        state.update(
+            policy=w.online_kind,
+            demand_per_usv_mbps=w.demand / 1e6,
+            shared_mbps=(w.shared / 1e6).round(4).tolist(),
+            qos_met=w.met,
+            qos_fill=w.fill,
+            ship_loss_db=c["ship_loss_db"],
+            owner=w.net.owner.tolist(),
+            parent=w.net.parent.tolist(),
+            max_moving_uavs_per_slot=1 if w.online_kind == "cfppo" else w.n,
+        )
+        instruction += (
+            " Share each directed relay link equally across USV flows using it. "
+            "Preserve connectivity and improve the fraction of USVs meeting demand and "
+            "their capped demand satisfaction. A demand of zero means connectivity only. "
+            "A parent >= UAV count denotes a ship. -1 means disconnected. "
+            "Respect max_moving_uavs_per_slot over the entire planning horizon."
+        )
     return {
         "model": model,
         "temperature": p["generation_temp"],

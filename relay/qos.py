@@ -4,6 +4,8 @@ import numpy as np
 
 from .radio import links, reach
 
+QOS_POLICIES = ("qippo", "cfppo")
+
 
 def fair_rates(owner, parent, access, capacity):
     """固定树上逐跳预留相同份额，未用容量不重分。-1 的艇无路径。"""

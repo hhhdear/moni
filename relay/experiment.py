@@ -19,7 +19,9 @@ def episode(
     measured=False,
     fused=False,
 ):
-    w = World(c, trace)
+    if selector and selector.low_kind != agent.kind:
+        raise ValueError("选择器底座与实际策略不一致")
+    w = World(c, trace, online_kind=selector.low_kind if selector else None)
     rows = []
     control = Controller(c, method, provider, selector, measured) if selector else None
     tutor = (
@@ -179,6 +181,7 @@ def metrics(rows, events, c):
         policy_entropy=decision_mean("policy_entropy"),
         hover_prob=decision_mean("hover_prob"),
         guided_fraction=decision_mean("guided"),
+        guide_changed_slots=sum(bool(r.get("guide_changed_top", False)) for r in rows),
         first_loss_s=int(drops[0]) * c["dt"] if drops.size else None,
         cost_j=seq("cost_j").sum(),
         active_cost_j=seq("active_cost_j").sum(),

@@ -9,6 +9,30 @@ from .learning import gae
 from .qos import candidates
 
 
+def guided_distribution(base, actions, guide, mix):
+    """将逐机分布限制到合法的单机联合动作上，未分配机的移动概率保持不变。"""
+    if mix == 0 or len(actions) == 1:
+        return base
+    assigned = np.flatnonzero(guide.sum(axis=1) > 0)
+    if not assigned.size:
+        return base
+    # 只重新分配全体悬停和受指导机动作的总概率。行 0 是全体悬停。
+    affected = (actions[:, assigned] != 0).any(axis=1)
+    if not affected.any():
+        return base
+    affected[0] = True
+    factors = guide[assigned, actions[affected][:, assigned]]
+    with np.errstate(divide="ignore"):
+        log_mass = np.log(factors).sum(axis=1)
+    if not np.isfinite(log_mass).any():
+        return base
+    proposal = torch.as_tensor(log_mass, dtype=base.probs.dtype).softmax(0)
+    probs = base.probs.clone()
+    old = probs[affected]
+    probs[affected] = (1 - mix) * old + mix * old.sum() * proposal
+    return Categorical(probs=probs)
+
+
 class CounterfactualPPO(nn.Module):
     def __init__(self, world):
         super().__init__()
@@ -33,7 +57,11 @@ class CounterfactualPPO(nn.Module):
         # asinh 在零附近保留小差别，在远端压缩断链造成的跳变。
         delta = torch.as_tensor(values - values[0], dtype=torch.float32)
         x = torch.asinh(1000 * delta)
-        dist = Categorical(logits=self.actor(x).flatten())
+        base = Categorical(logits=self.actor(x).flatten())
+        # 低层预训练保持原始分布。选择器训练与部署均冻结低层。
+        if train and mix:
+            raise ValueError("CFPPO 仅在选择器训练和部署时混合规划指导")
+        dist = guided_distribution(base, actions, guide, mix)
         idx = dist.sample() if train or self.action_mode == "sample" else dist.logits.argmax()
         if train:
             state = torch.as_tensor(values[0], dtype=torch.float32)
@@ -49,6 +77,7 @@ class CounterfactualPPO(nn.Module):
             )
         else:
             self.diagnostics = {
+                "guide_changed_top": bool(dist.probs.argmax() != base.probs.argmax()),
                 "joint_entropy": float(dist.entropy() / np.log(len(actions)))
                 if len(actions) > 1
                 else None,

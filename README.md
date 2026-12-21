@@ -21,6 +21,8 @@ Bash 环境把激活命令换成 `source .venv/bin/activate`。仅用 CPU 时可
 
 ## 合成通信压力测试与在线权重
 
+**[S11 在线实验与 P2 指标说明](ONLINE_QOS.md)**。运行 `run_s0_all.py --scenario S11 --low-kind both` 时，QIPPO 与 CFPPO 分别配对评估自主策略及四种在线方法。首次使用已有低层模型时，加 `--models <检查点目录> --train-selector`。默认使用本地规则，真实调用需显式启用。
+
 见 [模型、仿真对照与复现方法](PRESSURE.md)。以下命令不访问大模型接口。第一条关闭教师运行 S9–S11 和六种对照，第二条用规则教师让四个在线组与 MRLMN 共用同一低层检查点。
 
 ```powershell
@@ -28,7 +30,7 @@ python -m relay.stress --episodes 8 --train-seeds 11 31 51 --seed 300 --repeats 
 python run_s0_all.py --train --low-kind mrlmn --kd-schedule constant --mix-schedule constant --scenario S0 --provider rule --seed 300 --repeats 3
 ```
 
-`run_s0_all.py --train` 为选作在线底座的模型默认固定蒸馏系数。复现原九组设置请加 `--low-kind energy --kd-schedule linear --mix-schedule exp`。已有权重不会被自动修改。用旧选择器切换底座会因检查点不匹配而被拒绝。
+在 Energy 和 MRLMN 实验中，`run_s0_all.py --train` 默认固定所选底座的蒸馏系数。QIPPO 与 CFPPO 的低层训练不使用蒸馏。复现原九组设置请加 `--low-kind energy --kd-schedule linear --mix-schedule exp`。已有权重不会被自动修改。用旧选择器切换底座会因检查点不匹配而被拒绝。
 
 ## 先核对静态结果，再跑动态接替
 
@@ -112,12 +114,12 @@ python -m relay run --seed 300 --scenarios S1 S3 S4 S6 `
 | `ippo` | 加载 `ippo.pt`，部署期间无外部规划器 |
 | `mrlmn` | 加载 `mrlmn.pt`，无外部规划器 |
 | `energy` | 加载 `energy.pt`，无外部规划器 |
-| `periodic` | `energy.pt` + 冻结 `selector.pt`，每 30 步周期刷新 |
+| `periodic` | 所选低层 + 冻结 `selector.pt`，每 30 步周期刷新 |
 | `event` | 事件触发，关闭记忆，选择器冻结 |
 | `memory` | 事件触发 + 最多 3 条相似历史，选择器冻结 |
 | `online` | `memory` + 选择器在线更新（SMDP TD） |
 
-`periodic`/`event`/`memory`/`online` 都需要 `--provider` 和 `--selector`，默认共享 `energy.pt`，也可通过 `--low-kind mrlmn` 共享 `mrlmn.pt`。`hover`、`greedy` 和 `uniform` 无需模型目录。评估时默认采样。设置 `--action-mode argmax` 可单独核对学习型低层取最高概率动作的效果，高层选择器仍采样。
+`periodic`/`event`/`memory`/`online` 都需要 `--provider` 和 `--selector`，默认共享 `energy.pt`，也可用 `--low-kind` 切换到 `mrlmn`、`qippo` 或 `cfppo`，每个低层检查点对应自己的选择器。`hover`、`greedy` 和 `uniform` 无需模型目录。`relay run` 默认采样。设置 `--action-mode argmax` 可单独核对学习型低层取最高概率动作的效果，高层选择器仍采样。
 
 ### 5. `relay.demo`：一条命令跑本地完整流程
 
@@ -133,7 +135,7 @@ python -m relay.demo --out results/demo-new --plot
 python -m relay.report results/comparison results/check/energy --out results/figures --plot
 ```
 
-读取已生成的 `summary.csv`，输出 `paired.csv` 和图片。`paired.csv` 按 `periodic-energy`（切换底座时为 `periodic-mrlmn`）、`event-periodic`、`memory-event`、`online-memory` 四组做配对差值。不同配置、不同轨迹、不同低层或选择器检查点的结果不能合并，`report.py` 会拒绝。
+读取已生成的 `summary.csv`，输出 `paired.csv` 和图片。`paired.csv` 计算 `periodic` 与所选底座的差值及 `event-periodic`、`memory-event`、`online-memory` 的差值。QIPPO 和 CFPPO 还分别计算其余三种在线方法与同一底座的差值。不同配置、不同轨迹、不同低层或选择器检查点的结果不能合并，`report.py` 会拒绝。
 
 ### 7. 旧版四机仿真
 

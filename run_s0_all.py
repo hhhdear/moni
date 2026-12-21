@@ -1,17 +1,8 @@
-"""在同一场景中对比全部 9 种方法。默认 S0，可用 --scenario S8 测试动态接替。
+"""在一个场景中配对评估低层基线和四种在线策略。
 
-用法（在项目根目录 moni/ 下）：
-    python run_s0_all.py --seed 300 --models results/demo --provider rule --plot
-    python run_s0_all.py --seed 300 --provider rule --train --plot
-
-流程：
-  1. 可选 --train：用本地 rule 教师训练 ippo / mrlmn / energy / selector
-     （训练场景固定为 S1 S3 S6 S4 + --randomize，与 relay.demo 一致；
-      S0 与 S8 均不参加训练）。
-  2. 只调用一次 `python -m relay run`，每次重复的 9 种方法共用同一
-     seed、同一条外生轨迹、同一 provider 与同一组检查点。
-  3. 可选 --plot：调用 `python -m relay.report` 生成 paired.csv 与图片。
-  4. 打印方法对比表。
+默认 energy/mrlmn 使用原九组。qippo/cfppo 每种仅跑本身和四个在线组。
+--low-kind both 分开评估 qippo 和 cfppo，平分真实调用总上限。
+--train-selector 复用已有低层，仅用本地规则训练配套选择器。
 """
 
 from __future__ import annotations
@@ -24,21 +15,13 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from relay.qos import QOS_POLICIES
 from relay.scenarios import NAMES
 
 ROOT = Path(__file__).resolve().parent
-METHODS = (
-    "hover",
-    "greedy",
-    "ippo",
-    "mrlmn",
-    "energy",
-    "periodic",
-    "event",
-    "memory",
-    "online",
-)
 LOW = ("ippo", "mrlmn", "energy")
+ONLINE = ("periodic", "event", "memory", "online")
+METHODS = ("hover", "greedy", *LOW, *ONLINE)
 
 
 def run(*args):
@@ -47,75 +30,81 @@ def run(*args):
     subprocess.run(cmd, cwd=ROOT, check=True)
 
 
-def missing_checkpoints(models: Path, selector: Path) -> list[str]:
-    missing = []
-    for kind in LOW:
-        if not ((models / f"{kind}.pt").exists() or (models / kind / f"{kind}.pt").exists()):
-            missing.append(str(models / kind / f"{kind}.pt"))
-    if not selector.exists():
-        missing.append(str(selector))
-    return missing
+def checkpoint(models, kind):
+    flat = models / f"{kind}.pt"
+    return flat if flat.is_file() else models / kind / f"{kind}.pt"
 
 
-def train_stage(
-    models: Path,
-    episodes: int,
-    seed: int,
-    selector_seed: int,
-    config=None,
-    low_kind="energy",
-    kd_schedule="constant",
-    mix_schedule="exp",
-):
-    """用本地 rule 教师按标准分组流程训练全部学习型检查点（零 API 调用）。"""
-    common = ["--config", config] if config else []
-    for kind in LOW:
-        extra = [] if kind == "ippo" else ["--provider", "rule"]
-        if kind == low_kind:
-            extra += ["--kd-schedule", kd_schedule]
-        if kind == "energy":
-            extra += ["--fused", "--mix-schedule", mix_schedule]
-        run(
-            "relay",
-            "train",
-            kind,
-            "--episodes",
-            episodes,
-            "--seed",
-            seed,
-            "--randomize",
-            "--scenarios",
-            "S1",
-            "S3",
-            "S6",
-            "S4",
-            "--out",
-            models / kind,
-            *common,
-            *extra,
-        )
+def low_models(kind):
+    return (kind,) if kind in QOS_POLICIES else LOW
+
+
+def methods(kind):
+    return (kind, *ONLINE) if kind in QOS_POLICIES else METHODS
+
+
+def check_pairs(args, models, selectors):
+    """在第一组真实请求开始前验证两组旧权重，避免第二组不匹配而浪费预算。"""
+    from relay.__main__ import load_model, load_selector, make_policy, sha
+    from relay.scenarios import Trace, config
+    from relay.world import World
+
+    c = config(args.config)
+    world = World(c, Trace(c, args.scenario, args.seed, args.randomize))
+    for kind, selector in selectors.items():
+        file = checkpoint(models, kind)
+        load_model(file, make_policy(world, kind), kind)
+        load_selector(selector, c, kind, sha(file))
+
+
+def train_stage(args, kind, models, selector):
+    """底座和配套选择器的训练均不访问模型服务。"""
+    qos = kind in QOS_POLICIES
+    common = ["--episodes", args.train_episodes, "--randomize"]
+    if args.config:
+        common += ["--config", args.config]
+    if args.train:
+        scenes = ("S1", "S9", "S10", "S6") if qos else ("S1", "S3", "S6", "S4")
+        for low in low_models(kind):
+            extra = ["--provider", "rule"] if low in ("energy", "mrlmn") else []
+            if not qos and low == kind:
+                extra += ["--kd-schedule", args.kd_schedule or "constant"]
+            if low == "energy":
+                extra += ["--fused", "--mix-schedule", args.mix_schedule]
+            run(
+                "relay",
+                "train",
+                low,
+                "--seed",
+                args.train_seed,
+                "--scenarios",
+                *scenes,
+                "--out",
+                models / low,
+                *common,
+                *extra,
+            )
+    scenes = ("S9", "S10", "S6", "S3") if qos else ("S3", "S6")
     run(
         "relay",
         "train",
         "selector",
-        "--episodes",
-        episodes,
         "--seed",
-        selector_seed,
-        "--randomize",
+        args.selector_seed,
         "--scenarios",
-        "S3",
-        "S6",
+        *scenes,
         "--provider",
         "rule",
         "--low",
-        models / low_kind / f"{low_kind}.pt",
+        checkpoint(models, kind),
         "--low-kind",
-        low_kind,
+        kind,
         "--mix-schedule",
-        mix_schedule,
+        args.mix_schedule,
+        "--action-mode",
+        args.action_mode,
         "--out",
-        models / "selector",
+        selector.parent,
         *common,
     )
 
@@ -123,13 +112,17 @@ def train_stage(
 def print_summary(path: Path):
     with path.open(encoding="utf8", newline="") as f:
         rows = list(csv.DictReader(f))
-    order = {m: i for i, m in enumerate(METHODS)}
+    order = {m: i for i, m in enumerate((*QOS_POLICIES, *METHODS))}
     rows.sort(key=lambda r: order.get(r["method"], len(order)))
     cols = (
         "scenario",
         "seed",
         "method",
+        "low_kind",
         "train_episodes",
+        "qos_met",
+        "qos_score",
+        "guide_changed_slots",
         "move_fraction",
         "coverage",
         "mbps",
@@ -174,13 +167,13 @@ def main():
     parser.add_argument(
         "--selector",
         type=Path,
-        help="选择器检查点，默认 <models>/selector/selector.pt",
+        help="单组评估时可指定已有选择器，默认按低层模型分别查找",
     )
     parser.add_argument(
         "--low-kind",
-        choices=("energy", "mrlmn"),
+        choices=("energy", "mrlmn", *QOS_POLICIES, "both"),
         default="energy",
-        help="选择器训练和在线组共用的低层检查点",
+        help="在线组使用的低层，both 分别使用 qippo 和 cfppo",
     )
     parser.add_argument(
         "--kd-schedule",
@@ -198,8 +191,7 @@ def main():
     parser.add_argument(
         "--action-mode",
         choices=("sample", "argmax"),
-        default="sample",
-        help="低层评估动作模式，默认采样",
+        help="低层动作模式，QIPPO/CFPPO 默认 argmax，其余默认 sample",
     )
     parser.add_argument("--config", type=Path, help="可选配置文件，默认 maritime.json")
     parser.add_argument("--seed", type=int, default=300, help="评估种子，默认 300")
@@ -216,7 +208,7 @@ def main():
         "--max-calls",
         type=int,
         default=0,
-        help="tongji 后端的进程级请求硬上限（tongji 时必填正数）",
+        help="本次运行的真实请求总上限，both 时每个底座分配向下取整的一半",
     )
     parser.add_argument(
         "--measured",
@@ -229,10 +221,16 @@ def main():
         help="消融：触发信号改用剩余电量紧迫度",
     )
     parser.add_argument("--plot", action="store_true", help="生成 paired.csv 与图")
-    parser.add_argument(
+    train = parser.add_mutually_exclusive_group()
+    train.add_argument(
+        "--train-selector",
+        action="store_true",
+        help="仅用本地规则为 --models 下的既有模型训练选择器",
+    )
+    train.add_argument(
         "--train",
         action="store_true",
-        help="评估前先用本地 rule 教师训练 ippo/mrlmn/energy/selector",
+        help="评估前训练所需低层模型及本地规则选择器",
     )
     parser.add_argument(
         "--train-episodes",
@@ -249,21 +247,34 @@ def main():
     if out.exists() and any(out.iterdir()):
         parser.error(f"输出目录非空，请指定新的 --out: {out}")
 
+    kinds = QOS_POLICIES if args.low_kind == "both" else (args.low_kind,)
+    qos = kinds[0] in QOS_POLICIES
+    if args.action_mode is None:
+        args.action_mode = "argmax" if qos else "sample"
+    if args.kd_schedule and qos:
+        parser.error("QIPPO 和 CFPPO 无离线蒸馏，在线指导请用 --mix-schedule")
+    if args.selector and (len(kinds) > 1 or args.train or args.train_selector):
+        parser.error("--selector 仅用于单个底座复用已有选择器")
     if args.models is None:
         models = out.parent / f"{out.name}-models" if args.train else ROOT / "results" / "demo"
     else:
         models = args.models
     models = models.resolve()
     out = out.resolve()
-    if out == models or models in out.parents:
+    if out == models or out in models.parents:
         parser.error("--models 不能位于 --out 目录内部（relay run 要求输出目录为空）")
-    selector = (args.selector or models / "selector" / "selector.pt").resolve()
+    selectors = {
+        k: (
+            args.selector or models / (f"selector-{k}" if qos else "selector") / "selector.pt"
+        ).resolve()
+        for k in kinds
+    }
 
     if args.repeats < 1 or args.train_episodes < 1:
         parser.error("--repeats 与 --train-episodes 必须为正整数")
     if args.provider == "tongji":
-        if not args.model or args.max_calls <= 0:
-            parser.error("--provider tongji 需要 --model 和正数 --max-calls")
+        if not args.model or args.max_calls < len(kinds):
+            parser.error("--provider tongji 需要 --model 和足以覆盖每个底座的正数 --max-calls")
         if not os.getenv("TONGJI_API_KEY"):
             parser.error("--provider tongji 需要环境变量 TONGJI_API_KEY")
     if args.provider == "replay" and (not args.model or not args.replay):
@@ -277,39 +288,47 @@ def main():
         print("S0 为静态校验，--randomize 不改变它。如需接替和持续分簇测试，使用 --scenario S8。")
     if args.config:
         args.config = args.config.resolve()
-    if args.train:
-        print(f"[1/3] 训练检查点 -> {models}", flush=True)
-        train_stage(
-            models,
-            args.train_episodes,
-            args.train_seed,
-            args.selector_seed,
-            args.config,
-            args.low_kind,
-            args.kd_schedule or "constant",
-            args.mix_schedule,
-        )
+    # 任何付费请求前先检查所有底座，训练也在评估前全部完成。
+    training = args.train or args.train_selector
+    for kind in kinds:
+        selector = selectors[kind]
+        if training and selector.parent.exists() and any(selector.parent.iterdir()):
+            parser.error(f"选择器目录已存在，复用时去掉训练选项，或改用新目录 {selector.parent}")
+        if not args.train:
+            required = [checkpoint(models, low) for low in low_models(kind)]
+            if not training:
+                required.append(selector)
+            for file in required:
+                if not file.is_file():
+                    parser.error(f"缺少 {file}。已有低层时可加 --train-selector，否则用 --train")
+        elif any(checkpoint(models, low).exists() for low in low_models(kind)):
+            parser.error("低层检查点已存在，请改用 --train-selector 或另选新目录")
+    if training:
+        for kind in kinds:
+            train_stage(args, kind, models, selectors[kind])
+    elif len(kinds) > 1 and args.provider == "tongji":
+        check_pairs(args, models, selectors)
+    for kind in kinds:
+        dest = out / kind if len(kinds) > 1 else out
+        evaluate(args, kind, models, selectors[kind], dest, args.max_calls // len(kinds))
 
-    missing = missing_checkpoints(models, selector)
-    if missing:
-        parser.error(
-            "缺少检查点：" + "、".join(missing) + "；可指定已有 --models，或加 --train 现场训练"
-        )
 
-    print(f"[2/3] 在 {args.scenario} 上运行全部 {len(METHODS)} 种方法 -> {out}", flush=True)
+def evaluate(args, kind, models, selector, out, limit):
+    selected = methods(kind)
+    print(f"在 {args.scenario} 上评估 {kind} 和对照组 -> {out}", flush=True)
     run_args = [
         "relay",
         "run",
         "--scenarios",
         args.scenario,
         "--low-kind",
-        args.low_kind,
+        kind,
         "--mix-schedule",
         args.mix_schedule,
         "--action-mode",
         args.action_mode,
         "--methods",
-        *METHODS,
+        *selected,
         "--seed",
         args.seed,
         "--repeats",
@@ -331,21 +350,22 @@ def main():
         run_args += ["--model", args.model]
     if args.replay:
         run_args += ["--replay", args.replay]
-    if args.max_calls > 0:
-        run_args += ["--max-calls", args.max_calls]
+    if limit > 0:
+        run_args += ["--max-calls", limit]
     if args.measured:
         run_args.append("--measured")
     if args.battery_trigger:
         run_args.append("--battery-trigger")
     run(*run_args)
 
-    if args.plot:
-        print(f"[3/3] 生成配对统计与图 -> {out / 'report'}", flush=True)
-        run("relay.report", out, "--out", out / "report", "--plot")
+    report = args.plot or kind in QOS_POLICIES
+    if report:
+        print(f"生成配对统计 -> {out / 'report'}", flush=True)
+        run("relay.report", out, "--out", out / "report", *(["--plot"] if args.plot else []))
 
     print_summary(out / "summary.csv")
     print(f"\n结果目录: {out}")
-    if args.plot:
+    if report:
         print(f"报告目录: {out / 'report'}")
 
 

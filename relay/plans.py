@@ -6,6 +6,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 
+from .qos import allocate, service
 from .radio import links, network, quality
 from .world import safe_mask
 
@@ -68,6 +69,10 @@ def check_path(w, target, assigned):
         gap = np.linalg.norm(d[:, None] - w.moves, axis=-1)
         a = np.where(mask, gap, np.inf).argmin(1)
         a[finish] = 0
+        if w.online_kind == "cfppo":
+            # 每步只能推进一架机。优先执行本步距离减少最多的合法移动。
+            gains = np.linalg.norm(d, axis=1) - gap[np.arange(w.n), a]
+            a[np.arange(w.n) != gains.argmax()] = 0
         if not a.any():
             break
         x += w.moves[a]
@@ -143,25 +148,25 @@ def verify(w, raw, baseline=False):
             d[np.arange(len(ids)), order].mean() / (p["horizon"] * c["dt"] * c["horizontal_mps"]),
         ]
     )
+    if w.qos_planning:
+        shared = allocate(net.ship, net.air, net.owner, net.parent, net.rates, c)
+        features = np.r_[features, service(shared, w.demand)]
     return Plan(trial, assigned, features, str(raw.get("name", "proposal"))[:80])
 
 
 def current(w):
-    return Plan(
-        w.x.copy(),
-        np.zeros(w.n, bool),
-        np.array(
-            [
-                w.net.coverage,
-                w.net.eta,
-                w.net.rates.mean() / w.c["learning"]["ref_bps"],
-                w.net.impact.max(),
-                0.0,
-                0.0,
-            ]
-        ),
-        "IPPO",
-    )
+    features = [
+        w.net.coverage,
+        w.net.eta,
+        w.net.rates.mean() / w.c["learning"]["ref_bps"],
+        w.net.impact.max(),
+        0.0,
+        0.0,
+    ]
+    if w.qos_planning:
+        features.extend([w.met, w.fill])
+    name = w.online_kind.upper() if w.qos_planning else "IPPO"
+    return Plan(w.x.copy(), np.zeros(w.n, bool), np.array(features), name)
 
 
 def search(w, baseline=False):
