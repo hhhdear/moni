@@ -7,7 +7,7 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
-from .qos import QOS_POLICIES
+from .qos import qos_planning
 
 
 class IndependentLinear(nn.Module):
@@ -208,7 +208,7 @@ class Selector(nn.Module):
     def __init__(self, c, low_kind="energy"):
         super().__init__()
         self.low_kind = low_kind
-        self.qos = low_kind in QOS_POLICIES
+        self.qos = qos_planning(c, low_kind)
         l = c["learning"]
         h = l["high_hidden"]
 

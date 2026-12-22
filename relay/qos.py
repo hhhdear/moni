@@ -9,6 +9,11 @@ QOS_POLICIES = ("qippo", "cfppo")
 CF_EXECUTORS = ("A3", "A4", "A6", "A6-H1")
 
 
+def qos_planning(c, kind):
+    """原版 MRLMN / Energy 保留 P2 选择器，统一实验可显式启用 QoS 高层。"""
+    return kind in QOS_POLICIES or (kind in ("mrlmn", "energy") and c.get("qos_planning", False))
+
+
 def fair_rates(owner, parent, access, capacity):
     """固定树上逐跳预留相同份额，未用容量不重分。-1 的艇无路径。"""
     b, n = parent.shape

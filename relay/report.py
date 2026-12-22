@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .qos import QOS_POLICIES
+from .qos import QOS_POLICIES, qos_planning
 
 CONTRASTS = [
     ("periodic", "energy"),
@@ -38,8 +38,8 @@ QOS_METRICS = (
 )
 
 
-def metric_names(base):
-    return METRICS + QOS_METRICS if base in QOS_POLICIES else METRICS
+def metric_names(base, config=None):
+    return METRICS + QOS_METRICS if qos_planning(config or {}, base) else METRICS
 
 
 def read(path):
@@ -71,7 +71,8 @@ def paired(roots):
             raise ValueError("重复的场景/种子/方法")
         base = args.get("low_kind", "energy")
         contrasts = CONTRASTS.copy()
-        if base in QOS_POLICIES:
+        use_qos = qos_planning(settings["config"], base)
+        if use_qos:
             contrasts.extend((m, base) for m in ("event", "memory", "online"))
         for a, b in contrasts:
             if b == "energy":
@@ -83,7 +84,7 @@ def paired(roots):
                 checks = ["trace", "low_sha", "teacher"]
                 if b != base:
                     checks += ["selector_sha", "backend", "model"]
-                if base in QOS_POLICIES:
+                if use_qos:
                     if r["low_kind"] != base or other["low_kind"] != base:
                         raise ValueError("在线组的低层类型与设置不符")
                     checks += ["action_mode"]
@@ -105,7 +106,7 @@ def paired(roots):
                     raise ValueError("检测到重复配对，不能作为独立重复")
                 seen.add(ident)
                 groups[key][r["train_seed"]].append(
-                    [float(r[k]) - float(other[k]) for k in metric_names(base)]
+                    [float(r[k]) - float(other[k]) for k in metric_names(base, settings["config"])]
                 )
     return groups
 
@@ -152,7 +153,7 @@ def summary(roots, output, seed=0):
                         )
                     )
                 bounds = np.quantile(reps, [0.025, 0.975], axis=0)
-            for j, metric in enumerate(metric_names(key[-2])):
+            for j, metric in enumerate((METRICS + QOS_METRICS)[: len(mean)]):
                 limits = ["", ""] if bounds is None else bounds[:, j]
                 writer.writerow([*key, metric, len(data), sum(map(len, data)), mean[j], *limits])
 

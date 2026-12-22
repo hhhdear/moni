@@ -4,6 +4,12 @@
 
 **默认只使用合成场景，不发网络请求。** 本地规则搜索用于验证程序和作为对照。任何使用规则教师、短训练或单个随机种子的结果都不能用于宣称真实大模型取得提升。实际接入需要自己在运行时指定同济平台模型和调用上限。
 
+**[一条命令跑完 S11 的 48 组实验](ONLINE_QOS.md#一条命令跑完-s11-的-48-组实验)**。新增 `--low-kind all`，把 MRLMN、Energy、QIPPO、原版与增强 CFPPO 分别接入四种在线方法。以下命令自动补训缺失权重，使用本地规则，输出统一对照表。真实接口的命令、预算与续跑方法见链接。
+
+```powershell
+python run_s0_all.py --scenario S11 --randomize --low-kind all --models results/s11_test/models11 --provider rule
+```
+
 ## 快速开始
 
 建议使用 Python 3.10–3.12，在仓库根目录 `moni/` 下运行。PowerShell 示例：

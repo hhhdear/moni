@@ -4,7 +4,7 @@ from collections import deque
 
 import numpy as np
 
-from .qos import QOS_POLICIES, allocate, bonus, service
+from .qos import allocate, bonus, qos_planning, service
 from .radio import links, network, quality
 
 
@@ -46,7 +46,7 @@ class World:
     def __init__(self, c, trace, *, online_kind=None, balance=False):
         self.balance = balance
         self.online_kind = online_kind
-        self.qos_planning = online_kind in QOS_POLICIES
+        self.qos_planning = qos_planning(c, online_kind)
         self.c = dict(c, ship_loss_db=trace.ship_loss_db)
         self.trace = trace
         self.demand = trace.demand_bps

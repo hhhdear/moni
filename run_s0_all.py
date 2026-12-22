@@ -2,6 +2,8 @@
 
 默认 energy/mrlmn 使用原九组。qippo/cfppo 每种仅跑本身和四个在线组。
 --low-kind both 分开评估 qippo 和 cfppo，平分真实调用总上限。
+--low-kind all 统一运行全部对照和八种在线配置，自动补训缺失模型。
+--low-kind mrlmn --qos-planning 单独运行 MRLMN 的吞吐感知在线组。
 --train-selector 复用已有低层，仅用本地规则训练配套选择器。
 """
 
@@ -177,9 +179,9 @@ def main():
     )
     parser.add_argument(
         "--low-kind",
-        choices=("energy", "mrlmn", *QOS_POLICIES, "both"),
+        choices=("energy", "mrlmn", *QOS_POLICIES, "both", "all"),
         default="energy",
-        help="在线组使用的低层，both 分别使用 qippo 和 cfppo",
+        help="both 运行 qippo 和 cfppo，all 运行统一实验",
     )
     parser.add_argument(
         "--kd-schedule",
@@ -189,8 +191,8 @@ def main():
     parser.add_argument(
         "--mix-schedule",
         choices=("exp", "constant"),
-        default="exp",
-        help="有效指导的动作混合权重，默认 exp",
+        default=None,
+        help="有效指导的动作混合权重，统一实验默认 constant，旧入口默认 exp",
     )
     parser.add_argument("--scenario", choices=NAMES, default="S0", help="评估场景，默认 S0")
     parser.add_argument("--randomize", action="store_true", help="扰动评估场景，S0 始终固定")
@@ -219,7 +221,7 @@ def main():
         "--max-calls",
         type=int,
         default=0,
-        help="本次运行的真实请求总上限，both 时每个底座分配向下取整的一半",
+        help="真实请求总上限，all 按在线回合均分，both 按两个底层均分",
     )
     parser.add_argument(
         "--measured",
@@ -246,17 +248,50 @@ def main():
     parser.add_argument(
         "--train-episodes",
         type=int,
-        default=4,
-        help="训练回合数（与 relay.demo 一致，默认 4）",
+        default=None,
+        help="训练回合数，统一实验低层默认 8，旧入口默认 4",
     )
     parser.add_argument("--train-seed", type=int, default=11, help="低层训练种子，默认 11")
     parser.add_argument("--selector-seed", type=int, default=25, help="选择器训练种子，默认 25")
+    parser.add_argument(
+        "--qos-planning", action="store_true", help="单独运行 MRLMN 或 Energy 的吞吐感知在线对照"
+    )
+    parser.add_argument("--selector-episodes", type=int, help="统一实验补训选择器的回合数，默认 4")
+    parser.add_argument("--dry-run", action="store_true", help="统一实验只显示计划和预算")
+    parser.add_argument("--resume", action="store_true", help="按 --out 续跑统一实验")
     args = parser.parse_args()
+    suite = args.low_kind == "all" or args.qos_planning
+    if args.mix_schedule is None:
+        args.mix_schedule = "constant" if suite else "exp"
+    if args.train_episodes is None:
+        args.train_episodes = 8 if suite else 4
+    if not suite and (args.resume or args.dry_run or args.selector_episodes is not None):
+        parser.error("--resume、--dry-run 和 --selector-episodes 仅用于统一实验")
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     out = args.out or ROOT / "results" / f"{args.scenario.lower()}-all-{stamp}"
-    if out.exists() and any(out.iterdir()):
+    if not args.resume and out.exists() and any(out.iterdir()):
         parser.error(f"输出目录 {out} 非空。去掉 --out 可自动新建带时间戳的目录，保留原 --models。")
+
+    if suite:
+        if args.qos_planning and args.low_kind not in ("mrlmn", "energy", "all"):
+            parser.error("--qos-planning 仅用于 mrlmn、energy 或 all")
+        if args.selector or args.cf_executor or args.action_mode == "sample":
+            parser.error("统一实验自动配对选择器和执行方式，低层使用 argmax")
+        if args.resume and not args.out:
+            parser.error("--resume 需指定原来的 --out")
+        if args.selector_episodes is None:
+            args.selector_episodes = 4
+        if min(args.repeats, args.train_episodes, args.selector_episodes) < 1:
+            parser.error("训练、选择器和评估回合数须为正")
+        if args.measured and args.provider != "tongji":
+            parser.error("--measured 仅用于 --provider tongji")
+        from relay.suite import run_suite
+
+        try:
+            return run_suite(args, out.resolve())
+        except ValueError as exc:
+            parser.error(str(exc))
 
     kinds = QOS_POLICIES if args.low_kind == "both" else (args.low_kind,)
     qos = kinds[0] in QOS_POLICIES

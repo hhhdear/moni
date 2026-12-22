@@ -16,7 +16,7 @@ from .learning import IPPO, Selector
 from .online import ONLINE, validate
 from .progress import Progress
 from .provider import Provider, model_id_arg
-from .qos import CF_EXECUTORS, QOS_POLICIES
+from .qos import CF_EXECUTORS, QOS_POLICIES, qos_planning
 from .scenarios import NAMES, Trace, config
 from .world import World
 
@@ -171,7 +171,10 @@ def load_model(path, model, expected):
 
 def load_selector(path, c, kind, low_id):
     selector = Selector(c, kind)
-    origin = load_model(path, selector, "selector")
+    try:
+        origin = load_model(path, selector, "selector")
+    except RuntimeError as exc:
+        raise ValueError("选择器维度不匹配，请检查 --qos-planning 和配套选择器") from exc
     if origin["low_sha"] != low_id or origin.get("low_kind", kind) != kind:
         raise ValueError(f"{kind} 选择器训练时的低层检查点不一致")
     if origin.get("cf_executor") != c.get("cf_executor"):
@@ -211,7 +214,7 @@ def train(args, c, provider):
         origin["low_sha"] = sha(args.low)
         low.action_mode = getattr(args, "action_mode", "sample")
         origin["low_action_mode"] = low.action_mode
-        origin["selector_reward"] = "qos_score" if low_kind in QOS_POLICIES else "objective"
+        origin["selector_reward"] = "qos_score" if qos_planning(c, low_kind) else "objective"
     if high and c.get("cf_executor"):
         origin.update(cf_executor=c["cf_executor"], selector_reward="planning_score")
     selector = Selector(c, low_kind) if high else None
@@ -477,6 +480,12 @@ def parser():
         sub.add_argument("--model", type=model_id_arg)
         sub.add_argument("--cf-executor", choices=CF_EXECUTORS, default=argparse.SUPPRESS)
         sub.add_argument(
+            "--qos-planning",
+            action="store_true",
+            default=argparse.SUPPRESS,
+            help="MRLMN/Energy 高层加入共享吞吐信息，按 qos_score 选择方案",
+        )
+        sub.add_argument(
             "--low-kind",
             choices=("energy", "mrlmn", *QOS_POLICIES),
             default=argparse.SUPPRESS,
@@ -525,6 +534,12 @@ def parser():
         else:
             sub.add_argument("--methods", nargs="+", choices=METHODS, required=True)
             sub.add_argument(
+                "--episode-budget",
+                type=int,
+                default=argparse.SUPPRESS,
+                help="进一步限制每种在线方法每条轨迹的请求次数",
+            )
+            sub.add_argument(
                 "--battery-trigger",
                 action="store_true",
                 help="消融：只对触发器用电量紧迫度替代节点失效风险",
@@ -541,8 +556,8 @@ def parser():
     return root
 
 
-def main():
-    args = parser().parse_args()
+def main(argv=None):
+    args = parser().parse_args(argv)
     if args.command == "probe":
         c = config()
         w = World(c, Trace(c, "S0", 0))
@@ -569,6 +584,16 @@ def main():
             if not np.isfinite(value) or value < 0:
                 raise ValueError(f"{key} 必须是非负有限数")
             c[key] = value
+    if getattr(args, "qos_planning", False):
+        if getattr(args, "low_kind", None) not in ("mrlmn", "energy") or (
+            args.command == "train" and args.kind != "selector"
+        ):
+            raise ValueError("--qos-planning 仅用于 MRLMN/Energy 的选择器训练和在线评估")
+        c["qos_planning"] = True
+    if hasattr(args, "episode_budget"):
+        if not 0 <= args.episode_budget <= c["planner"]["budget"]:
+            raise ValueError("--episode-budget 需在 0 到配置的单回合预算之间")
+        c["planner"]["budget"] = args.episode_budget
     if hasattr(args, "cf_executor"):
         c["cf_executor"] = args.cf_executor
     if c.get("cf_executor"):

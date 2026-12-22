@@ -1,6 +1,50 @@
-# S11 的 QIPPO 与 CFPPO 在线对照
+# S11 的 MRLMN、Energy、QIPPO 与 CFPPO 在线对照
 
 可选的 [A3 负载均衡与 A6-H1 提前接替](ABLATION.md#接入在线实验) 已接入 CFPPO 在线对照。下文未加 `--cf-executor` 的命令仍使用原版底层。
+
+## 一条命令跑完 S11 的 48 组实验
+
+在仓库根目录激活 Python 环境，切换到 `codex/qos-ppo` 并拉取更新。以下示例沿用[上次 S11 评估](results/s11-all-20261221_195830)的模型 ID、训练种子 11 和评估种子 300。模型 ID 在运行时指定，密钥只从环境变量 `TONGJI_API_KEY` 读取。
+
+**真实同济接口**，一条轨迹最多 256 次 HTTP 请求。先核对账号额度和模型权限。加 `--dry-run` 可以只查看计划和上限，不训练、不发请求、不写文件。
+
+```powershell
+python run_s0_all.py --scenario S11 --randomize --seed 300 --low-kind all --models results/s11_test/models11 --provider tongji --model "DeepSeek-V4.1-Flash" --max-calls 256 --out results/s11_full_llm --plot
+```
+
+仅用本地规则验证整个流程可用下列命令。两次使用同一模型目录时会复用权重。
+
+```powershell
+python run_s0_all.py --scenario S11 --randomize --seed 300 --low-kind all --models results/s11_test/models11 --provider rule --out results/s11_full_rule --plot
+```
+
+| 实验 | 每条轨迹的组数 | 内容 |
+|---|---:|---|
+| 基准 | 5 | 悬停、贪心、QoS 贪心、均匀随机、IPPO |
+| 本地消融 | 3 | A2 三步、A5 单步、A5 三步 |
+| 自主控制 | 8 | MRLMN、Energy、QIPPO、原始 CFPPO、CFPPO-A3、A4、A6、A6-H1 |
+| 在线控制 | 32 | 以上每种底层分别跑 periodic、event、memory、online |
+
+原始 CFPPO 即 A1。A3 与 A6-H1 使用单步决策，A4 与 A6 使用三步前瞻。五个 CFPPO 执行配置共享同一低层权重，各自有配套选择器。每种底层的五组实验使用相同的外生轨迹和低层文件。A1、A3、A4、A6、A6-H1 已经在自主组统计一次。[其他前瞻深度与历史回放](ABLATION.md)保持独立。
+
+### MRLMN 如何接入在线规划
+
+统一实验保留 MRLMN 低层原有的观测、奖励、蒸馏和多机动作空间。高层向模型提供每艇需求、实际共享速率、接入和回传拓扑等信息。候选经分配和物理检查后，选择器可以选模型提案，也可以退回自主策略。高层使用 17 维状态、8 维方案特征，以 `qos_score` 作为反馈。Energy、QIPPO 和原始 CFPPO 也按此指标训练选择器。增强 CFPPO 另扣除过载惩罚。评估期间低层与 LLM 权重固定，只有 `online` 会在本回合内更新高层选择器。
+
+只需 MRLMN 五组时，在真实命令里将 `--low-kind all` 换成 `--low-kind mrlmn --qos-planning`，改用新输出目录，一条轨迹足额上限为 32 次。此模式只依赖 MRLMN 低层和专用的 `selector-mrlmn-qos/selector.pt`。旧命令 `--low-kind mrlmn` 仍走原先的九组 P2 评估。
+
+### 训练、预算和续跑
+
+- 统一入口无需加 `--train`。已有权重按路径复用，缺失的低层和选择器自动本地补训。不会覆盖旧检查点。程序在付费评估前检查低层、选择器所绑定的文件摘要、训练种子、动作模式、混合策略和 CFPPO 执行方式。已有模型保留实际训练回合和蒸馏方式，查看 `summary.csv` 中的训练记录。要全部重训，请传入新的空模型目录。
+- 缺失的低层默认在 S1、S9、S10、S6 上共训练 8 回合，选择器在 S9、S10、S6、S3 上共训练 4 回合，种子从 25 开始。可用 `--train-episodes` 和 `--selector-episodes` 调整。MRLMN 与 Energy 低层蒸馏、所有选择器预训练均使用本地规则，真实服务只在在线评估阶段调用。新训练默认固定蒸馏系数和指导混合权重。低层评估取最大概率动作，高层选择器采样。
+- 每个在线回合上限为 `min(planner.budget, floor(max_calls / (32 × repeats)))`，默认配置中 `planner.budget=8`。单条轨迹传 64 次表示每组最多 2 次，传 256 次表示最多 8 次。重试也占用配额，余数不再分配。低预算会缩短历史和在线学习机会。加 `--repeats 5` 后若仍要每回合 8 次，整批上限需为 1280 次。上限按次数计算，平台收费另计。默认仿真延迟为 2 个时隙，`--measured` 使用实际耗时。
+- 评估中断后，保留同样的命令和输出目录，追加 `--resume`。若原来未指定 `--out`，补上控制台打印的目录。核对 `suite.json` 后跳过已完成的回合，未完成回合从头开始。每次启动重新计数，未完成回合先前已发出的请求仍可能收费。新实验请换 `--out`。
+
+### 读取结果
+
+先看总目录的 `comparison.csv`。用 `controller` 区分底层，`method` 区分指导方式，`delta_met_pp` 是相对同底层自主执行的达标率增幅，单位为百分点。`paired.csv` 的 `online-mrlmn` 衡量整套在线机制的增益，`online-memory` 用于观察在线更新的额外作用。`summary.csv` 保留各次结果和接口计数，逐时隙数据、事件和图在各控制器的子目录中。每完成一种控制器更新一次总表。
+
+[本地规则校验的 48 行结果](benchmarks/s11_suite_rule.csv)只含种子 300 的一条合成轨迹。MRLMN 自主覆盖率为 12.08%，接入 online 后为 18.75%，两组吞吐达标率均为 1.25%。规则指导改变了 93 个时隙的首选动作，选择器更新 8 次。该数据用于核对流程，不能推断真实模型的效果。
 
 ## P2 和吞吐达标率衡量什么
 

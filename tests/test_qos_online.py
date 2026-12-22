@@ -76,10 +76,11 @@ class QoSOnlineTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"TONGJI_API_KEY": "offline-test"})
     @patch("relay.provider.request.build_opener")
-    def test_mock_teacher_reaches_both_policies_and_respects_constraints(self, build):
+    def test_mock_teacher_reaches_all_qos_controllers_and_respects_constraints(self, build):
         # 只让第 7 架机向东。其余机恰处在目标位置。
         self.c["planner"]["delay"] = 0
-        for kind in QOS_POLICIES:
+        self.c["qos_planning"] = True
+        for kind in (*QOS_POLICIES, "mrlmn", "energy"):
             w = World(self.c, self.tr)
             target = w.x.copy()
             target[6] += w.moves[1]
@@ -105,6 +106,11 @@ class QoSOnlineTest(unittest.TestCase):
                         self.c, self.tr, method, agent, selector, api
                     )
                 self.assertEqual(api.used, 1)
+                body = json.loads(build.return_value.open.call_args.args[0].data)
+                prompt = json.loads(body["messages"][1]["content"])
+                self.assertEqual(prompt["policy"], kind)
+                self.assertAlmostEqual(prompt["demand_per_usv_mbps"], w.demand / 1e6)
+                self.assertEqual(len(prompt["shared_mbps"]), len(w.boats))
                 self.assertEqual(rows[0]["actions"][6], 1)
                 self.assertTrue(rows[0]["guide_changed_top"])
                 if kind == "cfppo":
@@ -122,7 +128,7 @@ class QoSOnlineTest(unittest.TestCase):
                         for a, b in zip(before, agent.parameters(), strict=True)
                     )
                 )
-        self.assertEqual(build.return_value.open.call_count, 8)
+        self.assertEqual(build.return_value.open.call_count, 16)
 
     def test_outage_equals_autonomous_and_mismatch_rejected(self):
         self.tr.outage[:] = True
