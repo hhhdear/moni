@@ -4,7 +4,7 @@
 
 **默认只使用合成场景，不发网络请求。** 本地规则搜索用于验证程序和作为对照。任何使用规则教师、短训练或单个随机种子的结果都不能用于宣称真实大模型取得提升。实际接入需要自己在运行时指定同济平台模型和调用上限。
 
-**[一条命令跑完 S11 的 48 组实验](ONLINE_QOS.md#一条命令跑完-s11-的-48-组实验)**。新增 `--low-kind all`，把 MRLMN、Energy、QIPPO、原版与增强 CFPPO 分别接入四种在线方法。以下命令自动补训缺失权重，使用本地规则，输出统一对照表。真实接口的命令、预算与续跑方法见链接。
+**[一条命令跑完 S11 的 48 组实验](ONLINE_QOS.md#一条命令跑完-s11-的-48-组实验)**。新增 `--low-kind all`，把 MRLMN、Energy、QIPPO、原版与增强 CFPPO（A3、A4、A6、A6-H1）分别接入四种在线方法。以下命令自动补训缺失权重，使用本地规则，输出统一对照表。真实接口的命令、预算与续跑方法见链接。
 
 ```powershell
 python run_s0_all.py --scenario S11 --randomize --low-kind all --models results/s11_test/models11 --provider rule
@@ -27,7 +27,7 @@ Bash 环境把激活命令换成 `source .venv/bin/activate`。仅用 CPU 时可
 
 ## 合成通信压力测试与在线权重
 
-**[S11 负载均衡、前瞻和提前接替实验](ABLATION.md)**。先用 `python -m relay.ablation --help` 查看本地配对运行方式。已训练的 CFPPO 可直接试 A3 和 A6-H1，原版保留为 A1。
+**[S11 负载均衡、前瞻和提前接替实验](ABLATION.md)**。先用 `python -m relay.ablation --help` 查看本地配对运行方式。已训练的 CFPPO 可直接试 A3、A4、A6 和 A6-H1，原版保留为 A1。`--cf-executor` 仅用于选择器训练和 `run`，不用于 `relay train cfppo`。
 
 **[S11 在线实验与 P2 指标说明](ONLINE_QOS.md)**。运行 `run_s0_all.py --scenario S11 --low-kind both` 时，QIPPO 与 CFPPO 分别配对评估自主策略及四种在线方法。首次使用已有低层模型时，加 `--models <检查点目录> --train-selector`。默认使用本地规则，真实调用需显式启用。
 
@@ -50,6 +50,41 @@ python run_s0_all.py --scenario S8 --seed 300 --models results/demo --provider r
 ```
 
 第一条无需检查点。第二条使用快速开始中的演示权重跑九种方法，省略 `--scenario` 时仍跑 S0。要看不同 S8 轨迹可加 `--randomize --repeats 10`。训练时用 `--config` 指定的配置也会传给各训练阶段。演示流程的 4 回合只用于联调。
+
+## S11 场景设置
+
+S11 复用 **S8 的物理轨迹**（`PRESSURE["S11"] = "S8"`），并额外施加每艇吞吐需求；`ship_loss_db = 0`，不叠加 S10 的机舰链路损耗。它主要检验低电量关键机退出、海况突变、两簇 USV 持续分离与共享回传容量约束同时存在时的接替和负载均衡能力。
+
+### 顶层配置
+
+| 参数 | 值 | 含义 |
+|---|---:|---|
+| `slots` | 240 | 仿真时隙数 |
+| `dt` | 5 s | 每时隙时长，总时长 1200 s |
+| UAV / USV / 指挥舰 | 8 / 12 / 1 | 节点数量 |
+| `lower` / `upper` | `[0,-6000,60]` / `[24000,6000,300]` | 空域边界，m |
+| `safe` | 80 m | UAV 最小安全间距 |
+| `horizontal_mps` / `vertical_mps` | 20 / 3 m/s | 最大水平/垂直速度 |
+| `capacity` / `critical` | 210000 / 21000 J | 电池容量与低电量退出阈值 |
+| `hover_w` / `joule_per_m` / `duty` | 150 W / 0.6 J/m / 0.5 | 悬停功率、每米能耗、通信占空比 |
+
+### 需求与压力事件
+
+- **每艇需求**：`reference(c)` 在默认初始几何、波高 0.2 m、`ship_loss_db=0` 下，用 12 艘 USV 的平均接入速率除以艇数，得到 `demand_bps = 6702762.714800835`（约 `6.7028 Mbps`）。该值只由初始配置推导，所有方法共用同一需求；可用 `--demand-mbps` 或配置顶层 `demand_mbps` 覆盖。
+- **海况变化**：初始及区间外波高为 0.20 m；在 `boundary(71)` 到 `boundary(171)` 之间升至 0.60 m，之后回落至 0.20 m。非随机时约为第 71–170 时隙；`--randomize` 时两个边界各自随机偏移 10–20 个时隙。
+- **U1 低电量**：`energy[0] *= 0.6`，U1 初始电量约 126000 J，其余 UAV 为 210000 J；电量不高于 `critical=21000 J` 时退出。
+- **两簇 USV 持续分离**：初始按 `y >= 0` 分成两簇（各 6 艘），从 `boundary(101)` 后开始沿相反方向持续分离；代码固定速度 5 m/s，即每时隙 25 m，`y` 坐标在 `[-6000,6000]` 内折叠反射。`--randomize` 时初始 USV 位置额外扰动 ±200 m。
+- **无强制断网/节点故障**：S11 不设置 `outage`，`failed` 默认为全 `False`。压力来自 U1 低电量退出、海况突变和艇簇分离，而不是人为断链。
+
+### S11 的 QoS 指标
+
+S11 有非零需求，使用共享链路容量模型：
+
+- 每条有向回传链路容量由香农公式计算，经过该链路的艇数均分该链路容量；每条流预留 `C_e / n_e`，不回收闲置份额。
+- 每艘艇可用速率 = `min(接入速率, 路径各跳预留速率的最小值)`，断连为 0。
+- `qos_met`：可用速率达到需求的艇比例；`qos_fill`：`mean(min(shared / demand, 1))`。
+- `qos_score = objective + 0.5 * (qos_met + qos_fill)`；`objective` 仍为原 P2 目标，不因 QoS 指标改变。无需求（如 S0）时 `qos_met`/`qos_fill` 退化为连通率，`qos_score = objective`。
+- 默认初始状态每艇平均可用约 4.240 Mbps，低于 6.703 Mbps，因此初始 `qos_met=0`、`qos_fill≈0.633`；移动可增加连舰出口和共享容量。
 
 ## 命令一览：什么命令运行什么实验
 
@@ -83,12 +118,21 @@ python -m relay train <kind> --episodes N --seed S --scenarios ... --out <新目
 
 | kind | 作用 | 是否需要 `--provider` | 备注 |
 |---|---|---|---|
-| `ippo` | 低层独立 PPO | 否 | 基线低层策略 |
-| `qippo` | 原 IPPO 加入差分奖励 | 否 | 与 IPPO 比较奖励变化 |
-| `cfppo` | 集中式模型辅助 PPO | 否 | 单机候选与全动作优势 |
-| `mrlmn` | 低层 MRLMN（教师引导/蒸馏） | 是 | 用 `rule` 或 `tongji` 教师 |
-| `energy` | 低层 Energy（能量感知教师） | 是 | 可加 `--fused` 启用混合行为策略 |
-| `selector` | 高层选择器 | 是 | 必须加 `--low <对应低层.pt>`，并绑定低层权重哈希 |
+| `ippo` | 独立 PPO 基线 | 否 | 完整观测；11 个离散动作；无离线蒸馏 |
+| `qippo` | 独立网络 PPO | 否 | 完整观测；训练奖励使用下一步服务变化、扣除相对悬停的移动能耗，并叠加逐机反事实贡献 `difference(w, action)`；无离线蒸馏 |
+| `cfppo` | 集中式 Counterfactual PPO | 否 | 使用 `qos.candidates(w)`；每时隙全体悬停或一架 UAV 做合法动作；actor 学习 6 个非负特征权重，critic 为 MLP；无离线蒸馏；原版为 A1 |
+| `mrlmn` | 低层 MRLMN | 是 | 使用 baseline 观测，不含完整能量/寿命/风险/波高/时隙；使用教师指导和离线蒸馏；支持 `--kd-schedule constant\|linear`；`rule` 下 `event` 与 `memory` 相同是预期行为；是海上环境适配实现，不是原论文数值复现 |
+| `energy` | 能量感知低层 | 是 | 使用完整观测；使用教师指导、蒸馏和备份监督；支持 `--kd-schedule constant\|linear`、`--fused`、`--mix-schedule exp\|constant`；`--fused` 仅用于 energy 训练 |
+| `selector` | 高层 SMDP actor-critic | 是 | 必须指定 `--low <对应低层.pt>`；`--low-kind` 可选 `energy`（默认）、`mrlmn`、`qippo`、`cfppo`；检查点绑定低层 SHA、低层类型、动作模式、CFPPO 执行方式；支持 `--qos-planning`、`--action-mode sample\|argmax`、`--mix-schedule exp\|constant`、`--cf-executor A3\|A4\|A6\|A6-H1` |
+
+补充说明：
+
+- `--qos-planning` 只用于 `mrlmn` / `energy` 的选择器训练和在线评估，不能用于低层训练；QIPPO/CFPPO 默认就是 QoS 规划。
+- `--cf-executor` 只用于 `selector` 训练和 `run`，不能用于 `relay train cfppo`，且必须同时满足 `--low-kind cfppo --action-mode argmax`。
+- 原 P2 高层使用 14 维状态、6 维方案特征；QoS 高层使用 17 维状态、8 维方案特征。`mrlmn` / `energy` 在独立训练和旧入口中默认使用原 P2 高层，加 `--qos-planning` 后改为 QoS 高层。
+- 统一 48 组入口 `--low-kind all` 中，`relay/suite.py` 会自动为 `mrlmn` / `energy` 传入 `--qos-planning`，因此统一实验中的 MRLMN/Energy 使用 QoS 高层；`qippo` / `cfppo` 默认使用 QoS 高层。
+- 增强 CFPPO 选择器奖励为 `planning_score = qos_score - 0.5 * overload`。
+- 已有检查点不会被自动修改；用旧选择器切换底座会因检查点不匹配而被拒绝。
 
 本地规则流程示例（对应 `relay.demo` 的步骤）：
 
@@ -110,16 +154,16 @@ python -m relay run --seed 300 --scenarios S1 S3 S4 S6 `
   --provider rule --out results/comparison
 ```
 
-原有 9 种方法和可选对照
+可用方法与可选对照
 
 | 方法 | 说明 |
 |---|---|
 | `hover` | 悬停基线，无需模型 |
 | `greedy` | 单机反事实同步贪心，无需模型 |
-| `uniform` | 额外的诊断对照，均匀采样合法动作，不加入默认九组 |
-| `qos_greedy` | 在同一单机候选集上最大化含需求的服务评分 |
-| `qippo` / `cfppo` | 加载对应自主学习模型，详见 [压力测试](PRESSURE.md) |
+| `qos_greedy` | 在同一单机候选集上最大化含需求的 QoS 服务评分，无需模型 |
+| `uniform` | 均匀采样合法动作的诊断对照，不加入默认九组 |
 | `ippo` | 加载 `ippo.pt`，部署期间无外部规划器 |
+| `qippo` / `cfppo` | 加载对应自主学习低层模型，详见 [压力测试](PRESSURE.md) |
 | `mrlmn` | 加载 `mrlmn.pt`，无外部规划器 |
 | `energy` | 加载 `energy.pt`，无外部规划器 |
 | `periodic` | 所选低层 + 冻结 `selector.pt`，每 30 步周期刷新 |
@@ -127,7 +171,7 @@ python -m relay run --seed 300 --scenarios S1 S3 S4 S6 `
 | `memory` | 事件触发 + 最多 3 条相似历史，选择器冻结 |
 | `online` | `memory` + 选择器在线更新（SMDP TD） |
 
-`periodic`/`event`/`memory`/`online` 都需要 `--provider` 和 `--selector`，默认共享 `energy.pt`，也可用 `--low-kind` 切换到 `mrlmn`、`qippo` 或 `cfppo`，每个低层检查点对应自己的选择器。`hover`、`greedy` 和 `uniform` 无需模型目录。`relay run` 默认采样。设置 `--action-mode argmax` 可单独核对学习型低层取最高概率动作的效果，高层选择器仍采样。
+`periodic`/`event`/`memory`/`online` 都需要 `--provider` 和 `--selector`，默认共享 `energy.pt`，也可用 `--low-kind` 切换到 `mrlmn`、`qippo` 或 `cfppo`，每个低层检查点对应自己的选择器。`hover`、`greedy`、`qos_greedy` 和 `uniform` 无需模型目录。`relay run` 默认采样；`--action-mode argmax` 用于确定性动作消融，高层选择器仍采样。
 
 ### 5. `relay.demo`：一条命令跑本地完整流程
 
@@ -143,7 +187,7 @@ python -m relay.demo --out results/demo-new --plot
 python -m relay.report results/comparison results/check/energy --out results/figures --plot
 ```
 
-读取已生成的 `summary.csv`，输出 `paired.csv` 和图片。`paired.csv` 计算 `periodic` 与所选底座的差值及 `event-periodic`、`memory-event`、`online-memory` 的差值。QIPPO 和 CFPPO 还分别计算其余三种在线方法与同一底座的差值。不同配置、不同轨迹、不同低层或选择器检查点的结果不能合并，`report.py` 会拒绝。
+读取已生成的 `summary.csv`，输出 `paired.csv` 和图片。`paired.csv` 计算 `periodic` 与所选底座、`event-periodic`、`memory-event`、`online-memory` 的差值；启用 QoS 规划时，还会额外计算 `event-<base>`、`memory-<base>`、`online-<base>`，用于衡量整套在线机制相对自主底座的增益。QIPPO/CFPPO 默认启用 QoS 规划，MRLMN/Energy 加 `--qos-planning` 后进入 QoS 配对；统一 `--low-kind all` 中的 MRLMN/Energy 也使用 QoS 高层。不同配置、不同轨迹、不同低层或选择器检查点的结果不能合并，`report.py` 会拒绝。
 
 ### 7. 旧版四机仿真
 
@@ -155,7 +199,65 @@ python simulate.py --config scenario.json --out results/legacy
 
 ### 8. 一次性跑完所有实验类型
 
-目前只有**本地规则版**有一键命令：`python -m relay.demo --out <空目录> --plot`。真实大模型版没有内置一键脚本，需要按 `train mrlmn` → `train energy` → `train selector` → `run` → `report` 分阶段执行，每阶段独立设置 `--out` 和 `--max-calls`。真实调用单次可能耗时 1–4 分钟，建议先小规模验证再扩大。
+根目录的 `run_s0_all.py` 是统一实验入口，可一次完成低层训练（缺失时自动补训）、选择器训练、评估、配对统计和绘图：
+
+| 选项 | 作用 |
+|---|---|
+| `--low-kind all` | 完整 48 组统一实验：5 组基准、3 组本地消融、8 个自主控制器、32 个在线组 |
+| `--low-kind both` | 只跑 QIPPO 和 CFPPO 两组旧式流程 |
+| `--low-kind mrlmn --qos-planning` | 只跑 MRLMN 的 5 组（自主 + 四种在线方法） |
+| `--low-kind energy --qos-planning` | 只跑 Energy 的 5 组 |
+| `--provider rule\|tongji\|replay` | 在线方法使用的教师后端；默认 `rule`，不访问网络 |
+| `--dry-run` | 只打印计划和预算，不训练、不发请求、不写文件 |
+| `--resume` | 按原输出目录续跑 |
+| `--plot` | 生成配对统计和图像 |
+
+统一入口的默认行为：
+
+- 自动补训缺失低层和选择器；已有检查点按路径复用，不覆盖。传入新的空 `--models` 目录可重新训练缺失模型。
+- 选择器自动使用本地规则教师训练，因此 `--provider tongji` 只影响在线评估阶段的教师请求。
+- 默认低层场景 `S1 S9 S10 S6`、低层 8 回合、低层训练种子 11；默认选择器场景 `S9 S10 S6 S3`、选择器 4 回合、选择器种子 25。
+- 统一实验默认 `--mix-schedule constant`（旧入口默认 `exp`），默认 `--kd-schedule constant`。
+- 统一入口无需额外加 `--train`。
+
+48 组构成：
+
+| 类别 | 数量 | 内容 |
+|---|---:|---|
+| 基准 | 5 | `hover`、`greedy`、`qos_greedy`、`uniform`、`ippo` |
+| 本地消融 | 3 | `A2-H3`、`A5-H1`、`A5-H3` |
+| 自主控制 | 8 | `mrlmn`、`energy`、`qippo`、`cfppo`、`cfppo-A3`、`cfppo-A4`、`cfppo-A6`、`cfppo-A6-H1` |
+| 在线控制 | 32 | 以上 8 个底层 × `periodic`、`event`、`memory`、`online` |
+
+真实请求预算按以下方式分配：
+
+```text
+count = controllers * 4 * repeats
+limit = min(planner.budget, floor(max_calls / count))
+group_limit = 4 * repeats * limit
+total_cost = group_limit * controllers  # provider=tongji 时
+```
+
+当 `max_calls=256`、`repeats=1`、8 个控制器时，每种在线方法每条轨迹最多 8 次请求，每个控制器最多 32 次，整批最多 256 次真实请求。
+
+真实接口示例：
+
+```powershell
+python run_s0_all.py --scenario S11 --randomize --seed 300 `
+  --low-kind all --models results/s11_test/models11 `
+  --provider tongji --model "DeepSeek-V4.1-Flash" --max-calls 256 `
+  --out results/s11_full_llm --plot
+```
+
+本地规则示例：
+
+```powershell
+python run_s0_all.py --scenario S11 --randomize --seed 300 `
+  --low-kind all --models results/s11_test/models11 `
+  --provider rule --out results/s11_full_rule --plot
+```
+
+真实调用单次可能耗时 1–4 分钟，建议先加 `--dry-run` 核对预算，再小规模验证后扩大。
 
 ## 模拟代码架构
 
@@ -168,21 +270,25 @@ maritime.json / scenarios.py
 world.py ── 每时隙状态：位置、电量、风险、可行动作掩码、网络质量
         │
         ├── radio.py：双径信道 SNR、多跳可达、USV 接入速率、单点移除影响
-        │
+        ├── routing.py：链路容量、路径负载、过载与负载均衡
+        ├── qos.py：共享链路容量、QoS 指标、CFPPO 单机候选与反事实评估
         ├── plans.py：候选方案分配（匈牙利算法）、路径可达性、安全与覆盖校验
-        │
         ├── provider.py：候选来源（none / rule / tongji / replay）
-        │
         ├── online.py：事件触发、历史检索、请求延迟、选择器决策与反馈归属
-        │
-        └── learning.py：低层独立 PPO（IPPO）、高层 SMDP 选择器（Selector）
+        ├── learning.py：IPPO / QIPPO、MRLMN、Energy、高层 SMDP 选择器
+        ├── cfppo.py：集中式 Counterfactual PPO
+        ├── lookahead.py：冻结 CFPPO 的执行期束搜索与 Planner
+        └── handover.py：提前接替和备份选址
         │
         ▼
 experiment.py：单回合循环，记录 slots 和 events，计算指标
         │
         ├── __main__.py：CLI 子命令（static / probe / train / run）
         ├── demo.py：本地完整流程封装
-        └── report.py：配对统计、训练曲线、热图、三维轨迹与电量图
+        ├── report.py：配对统计、训练曲线、热图、三维轨迹与电量图
+        ├── suite.py：统一 48 组实验、预算分配、汇总与配对
+        ├── stress.py：S9–S11 本地通信压力测试
+        └── ablation.py：A1–A6 配对消融实验
 ```
 
 | 文件 | 职责 |
@@ -190,8 +296,13 @@ experiment.py：单回合循环，记录 slots 和 events，计算指标
 | `maritime.json` | 主实验参数、信道参数、能量参数、训练超参、规划器参数 |
 | `relay/scenarios.py` | S0–S11 合成轨迹、随机扰动、外部 JSON 轨迹加载 |
 | `relay/radio.py` | 双径信道、指向指挥舰的多跳路由、覆盖/速率/移除影响 |
+| `relay/routing.py` | 链路容量、路径负载、过载与负载均衡 |
+| `relay/qos.py` | 共享链路容量、QoS 指标、`qos_score`、CFPPO 单机候选与反事实评估 |
 | `relay/world.py` | 动作空间（11 个动作）、安全间距、能量扣费、P2 奖励、风险与训练监督 |
-| `relay/learning.py` | IPPO actor/critic、GAE、掩码混合分布、Selector actor/critic |
+| `relay/learning.py` | IPPO/QIPPO actor/critic、GAE、掩码混合分布、MRLMN/Energy 蒸馏与 Selector actor/critic |
+| `relay/cfppo.py` | 集中式 Counterfactual PPO |
+| `relay/lookahead.py` | 冻结 CFPPO 的执行期束搜索与 `Planner` |
+| `relay/handover.py` | 提前接替和备份选址 |
 | `relay/plans.py` | 教师候选、匈牙利分配、可达性检查、覆盖校验、规则搜索 |
 | `relay/online.py` | 事件触发器、周期触发器、历史检索、请求/响应/反馈事件 |
 | `relay/provider.py` | `rule`、`tongji`、`replay` 三种候选后端 |
@@ -199,6 +310,10 @@ experiment.py：单回合循环，记录 slots 和 events，计算指标
 | `relay/report.py` | 配对统计和绘图 |
 | `relay/__main__.py` | 命令行入口 |
 | `relay/demo.py` | 本地规则版一键流程 |
+| `relay/suite.py` | 统一 48 组实验、预算分配、汇总与配对 |
+| `relay/stress.py` | S9–S11 本地通信压力测试 |
+| `relay/ablation.py` | A1–A6 配对消融实验 |
+| `run_s0_all.py` | 根目录统一实验入口 |
 
 ## 可调整参数
 
