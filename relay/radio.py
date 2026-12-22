@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .routing import balance_tree, capacities
+
 
 def snr(p, q, wave, c, access=False):
     """p 发射，q 接收。坐标数组的末维为 xyz，返回线性 SNR。"""
@@ -92,7 +94,7 @@ class Network:
         return self.coverage + k1 * self.rates.mean() + k2 * self.eta
 
 
-def network(x, boats, wave, c, alive, lifetime):
+def network(x, boats, wave, c, alive, lifetime, *, balance_demand=0):
     ship, air, access = links(x, boats, wave, c)
     n = len(x)
     limit = 10 ** (c["threshold_db"] / 10)
@@ -117,6 +119,14 @@ def network(x, boats, wave, c, alive, lifetime):
             j = np.where(allowed, lifetime, -np.inf).argmax()
             parent[i] = j
             path_cap[i] = min(path_cap[j], c["bandwidth"] * np.log2(1 + air[i, j]))
+    if balance_demand:
+        cap = capacities(ship, air, c)
+        parent = balance_tree(
+            owner[None], parent[None], h[None], air[None], cap[None], balance_demand, limit
+        )[0]
+        for i in np.argsort(h):
+            if h[i] > 1:
+                path_cap[i] = min(path_cap[parent[i]], cap[i, parent[i]])
     direct = np.bincount(owner.clip(min=0), weights=rates, minlength=n)
     relay = np.zeros(n)
     for i in np.argsort(-h):
@@ -124,3 +134,25 @@ def network(x, boats, wave, c, alive, lifetime):
             relay[parent[i]] += relay[i] + direct[i]
     bottle = np.minimum(rates, path_cap[owner])
     return Network(ship, air, h, parent, owner, rates, bottle, direct, relay, removed)
+
+
+def single_move_links(w, actions):
+    """只重算移动机相关的链路。机间的双径模型是对称的。"""
+    b, i = np.nonzero(actions)
+    if np.unique(b).size != b.size:
+        raise ValueError("增量试算每时隙最多移动一架机")
+    ship, air, access = [
+        np.broadcast_to(v, (len(actions), *v.shape)).copy()
+        for v in links(w.x, w.boats, w.wave, w.c)
+    ]
+    if not len(i):
+        return ship, air, access
+    pos = w.x[i] + w.moves[actions[b, i]]
+    to_ship, _, to_boat = links(pos[:, None, :], w.boats, w.wave, w.c)
+    ship[b, i] = to_ship[:, 0]
+    access[b, :, i] = to_boat[:, :, 0]
+    pair = snr(pos[:, None, :], w.x, w.wave, w.c)
+    pair[np.arange(len(i)), i] = 0
+    air[b, i] = pair
+    air[b, :, i] = pair
+    return ship, air, access

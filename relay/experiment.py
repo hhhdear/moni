@@ -3,6 +3,7 @@
 import numpy as np
 
 from .learning import uniform_action
+from .lookahead import Planner
 from .online import Controller, Offline, guide_weight
 from .qos import bonus, candidates, difference
 from .world import World
@@ -21,7 +22,11 @@ def episode(
 ):
     if selector and selector.low_kind != agent.kind:
         raise ValueError("选择器底座与实际策略不一致")
-    w = World(c, trace, online_kind=selector.low_kind if selector else None)
+    executor = (
+        c.get("cf_executor") if getattr(agent, "kind", None) == "cfppo" and not training else None
+    )
+    w = World(c, trace, online_kind=selector.low_kind if selector else None, balance=bool(executor))
+    planner = Planner.for_executor(agent, executor) if executor else None
     rows = []
     control = Controller(c, method, provider, selector, measured) if selector else None
     tutor = (
@@ -50,6 +55,11 @@ def episode(
             action = actions[scores.sum(-1).argmax()]
         elif method == "uniform":
             action, diagnostics = uniform_action(w.mask)
+        elif planner:
+            action, diagnostics = planner.act(w, guide, mix)
+            if "guide_changed_top" not in diagnostics:
+                mix = 0.0
+                diagnostics["guide_changed_top"] = False
         else:
             action = agent.act(w, guide, mix, training)
             if not training:
@@ -61,6 +71,8 @@ def episode(
             mix=mix, active_from=control.active["start"] if control and control.active else None
         )
         row.update(diagnostics)
+        if planner:
+            row["planning_score"] = row["qos_score"] - planner.weight * row["overload"]
         row["guided"] = (guide.sum(axis=1) > 0) & (mix > 0)
         rows.append(row)
         if control:
@@ -151,6 +163,9 @@ def metrics(rows, events, c):
     responses = [e for e in events if e["kind"] == "response"]
     times = [e["wall_seconds"] for e in requests if "wall_seconds" in e]
     tokens = [e["tokens"] for e in requests]
+    ok_times = [
+        e["wall_seconds"] for e in requests if e.get("status") == "ok" and "wall_seconds" in e
+    ]
     return dict(
         **{
             key: seq(key).mean()
@@ -199,6 +214,19 @@ def metrics(rows, events, c):
         risk_warning_slots=len(warning),
         battery_warning_slots=len(battery_warning),
         requests=len(requests),
+        api_attempts=sum(e.get("attempts", 1) for e in requests if e.get("backend") == "tongji"),
+        requests_ok=sum(e.get("status") == "ok" for e in requests),
+        adopted=sum("choice" in e and e["choice"] < e["valid"] for e in responses),
+        transport_timeouts=sum(
+            sum(
+                reason in ("TimeoutError", "URLError:TimeoutError")
+                for reason in e.get("errors", [e.get("status")])
+            )
+            for e in requests
+        ),
+        known_tokens=sum(t for t in tokens if t is not None),
+        latency_ok_p50_s=np.median(ok_times) if ok_times else None,
+        planning_score=seq("planning_score").mean() if "planning_score" in rows[0] else None,
         invalid_responses=sum(not e["valid"] for e in responses),
         timeouts=sum(e["status"] == "timeout" for e in responses),
         selections=sum("choice" in e for e in responses),

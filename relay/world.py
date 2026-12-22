@@ -43,7 +43,8 @@ def safe_mask(x, moves, c):
 
 
 class World:
-    def __init__(self, c, trace, *, online_kind=None):
+    def __init__(self, c, trace, *, online_kind=None, balance=False):
+        self.balance = balance
         self.online_kind = online_kind
         self.qos_planning = online_kind in QOS_POLICIES
         self.c = dict(c, ship_loss_db=trace.ship_loss_db)
@@ -77,7 +78,15 @@ class World:
             else (c["hover_w"] + c["tx_uav"] * c["duty"]) * c["dt"]
         )
         self.life = self.margin / np.maximum(avg, 1e-9)
-        self.net = network(self.x, self.boats, self.wave, c, self.alive, self.life)
+        self.net = network(
+            self.x,
+            self.boats,
+            self.wave,
+            c,
+            self.alive,
+            self.life,
+            balance_demand=self.demand if self.balance else 0,
+        )
         net = self.net
         self.shared = allocate(net.ship, net.air, net.owner, net.parent, net.rates, c)
         self.met, self.fill = service(self.shared, self.demand)

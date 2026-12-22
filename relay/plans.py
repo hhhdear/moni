@@ -133,7 +133,10 @@ def verify(w, raw, baseline=False):
     if checked is None:
         return None
     end, energy = checked
-    net = network(end, w.boats, w.wave, c, assigned, w.life)
+    net = network(
+        end, w.boats, w.wave, c, assigned, w.life,
+        balance_demand=w.demand if w.balance else 0,
+    )
     # 要求相对同一批存活节点原地悬停的反事实，覆盖不降低。
     base = quality(links(w.x, w.boats, w.wave, c), assigned, c)[0]
     if not net.eta or net.coverage < base:

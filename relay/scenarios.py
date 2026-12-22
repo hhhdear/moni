@@ -1,5 +1,6 @@
 """场景均采用 SI 单位。所有外生扰动独立于控制器随机数。"""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -43,6 +44,12 @@ def config(path=None):
         or min(p["delay"], p["budget"]) < 0
     ):
         raise ValueError("无效的请求参数")
+    timeout = p.get("http_timeout", 300)
+    if type(timeout) not in (int, float) or not np.isfinite(timeout) or timeout <= 0:
+        raise ValueError("planner.http_timeout 必须为正且有限")
+    for key, lower in (("http_retries", 0), ("max_tokens", 1)):
+        if key in p and (type(p[key]) is not int or p[key] < lower):
+            raise ValueError(f"planner.{key} 必须是至少为 {lower} 的整数")
     if c["critical"] < (c["hover_w"] + c["tx_uav"] * c["duty"]) * c["dt"]:
         raise ValueError("临界电量必须足以悬停一个时隙")
     if c["learning"].get("kd_schedule", "linear") not in ("constant", "linear") or p.get(
@@ -148,3 +155,12 @@ class Trace:
             pos = self.boats[t, :, :2] + v * c["dt"]
             v[(pos < lo) | (pos > hi)] *= -1
             self.boats[t + 1, :, :2] = lo + np.abs((pos - hi) % (2 * (hi - lo)) - (hi - lo))
+
+    def fingerprint(self):
+        pressure = (
+            np.array([self.demand_bps, self.ship_loss_db], dtype="<f8").tobytes()
+            if self.demand_bps or self.ship_loss_db
+            else b""
+        )
+        data = (self.boats, self.wave, self.failed, self.energy, self.outage)
+        return hashlib.sha256(pressure + b"".join(a.tobytes() for a in data)).hexdigest()

@@ -16,7 +16,7 @@ from .learning import IPPO, Selector
 from .online import ONLINE, validate
 from .progress import Progress
 from .provider import Provider, model_id_arg
-from .qos import QOS_POLICIES
+from .qos import CF_EXECUTORS, QOS_POLICIES
 from .scenarios import NAMES, Trace, config
 from .world import World
 
@@ -174,6 +174,8 @@ def load_selector(path, c, kind, low_id):
     origin = load_model(path, selector, "selector")
     if origin["low_sha"] != low_id or origin.get("low_kind", kind) != kind:
         raise ValueError(f"{kind} 选择器训练时的低层检查点不一致")
+    if origin.get("cf_executor") != c.get("cf_executor"):
+        raise ValueError("选择器训练时的 CFPPO 执行方式与当前实验不一致，请使用配套选择器")
     return selector, origin
 
 
@@ -210,6 +212,8 @@ def train(args, c, provider):
         low.action_mode = getattr(args, "action_mode", "sample")
         origin["low_action_mode"] = low.action_mode
         origin["selector_reward"] = "qos_score" if low_kind in QOS_POLICIES else "objective"
+    if high and c.get("cf_executor"):
+        origin.update(cf_executor=c["cf_executor"], selector_reward="planning_score")
     selector = Selector(c, low_kind) if high else None
     learner = selector or low
     log = []
@@ -368,18 +372,7 @@ def run(args, c, provider):
     for name in args.scenarios:
         for seed in range(args.seed, args.seed + args.repeats):
             trace = scenario(args, c, name, seed)
-            pressure = (
-                np.array([trace.demand_bps, trace.ship_loss_db], dtype="<f8").tobytes()
-                if trace.demand_bps or trace.ship_loss_db
-                else b""
-            )
-            trace_id = hashlib.sha256(
-                pressure
-                + b"".join(
-                    a.tobytes()
-                    for a in (trace.boats, trace.wave, trace.failed, trace.energy, trace.outage)
-                )
-            ).hexdigest()
+            trace_id = trace.fingerprint()
             for method in args.methods:
                 key = (name, str(seed), method)
                 if key in existing:
@@ -432,6 +425,7 @@ def run(args, c, provider):
                     if selector
                     else None,
                     low_kind=kind if origin else None,
+                    cf_executor=c.get("cf_executor") if origin and kind == "cfppo" else None,
                     kd_schedule=origin.get("kd_schedule", "linear")
                     if origin and kind in ("mrlmn", "energy")
                     else None,
@@ -481,6 +475,7 @@ def parser():
         sub.add_argument("--outage", nargs=2, type=int, metavar=("START", "END"))
         sub.add_argument("--provider", choices=("none", "rule", "tongji", "replay"), default="none")
         sub.add_argument("--model", type=model_id_arg)
+        sub.add_argument("--cf-executor", choices=CF_EXECUTORS, default=argparse.SUPPRESS)
         sub.add_argument(
             "--low-kind",
             choices=("energy", "mrlmn", *QOS_POLICIES),
@@ -574,6 +569,18 @@ def main():
             if not np.isfinite(value) or value < 0:
                 raise ValueError(f"{key} 必须是非负有限数")
             c[key] = value
+    if hasattr(args, "cf_executor"):
+        c["cf_executor"] = args.cf_executor
+    if c.get("cf_executor"):
+        if (
+            c["cf_executor"] not in CF_EXECUTORS
+            or getattr(args, "low_kind", None) != "cfppo"
+            or getattr(args, "action_mode", "sample") != "argmax"
+            or (args.command == "train" and args.kind != "selector")
+        ):
+            raise ValueError(
+                "--cf-executor 仅可用于 --low-kind cfppo --action-mode argmax 的选择器训练和评估"
+            )
     if hasattr(args, "kd_schedule"):
         if args.kind not in ("mrlmn", "energy"):
             raise ValueError("--kd-schedule 仅用于 mrlmn 或 energy 的离线训练")

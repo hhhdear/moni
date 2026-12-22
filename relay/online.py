@@ -189,7 +189,12 @@ class Controller:
 
     def issue(self, w, reasons):
         mem = self.retrieve(w)
-        raw, meta = self.provider.query(w, mem)
+        if self.p.get("http_retries", 0):
+            remaining = self.p["budget"] - self.trigger.calls + 1
+            raw, meta = self.provider.query(w, mem, remaining=remaining)
+            self.trigger.calls += meta.get("attempts", 1) - 1
+        else:
+            raw, meta = self.provider.query(w, mem)
         delay = self.p["delay"]
         if self.measured:
             delay = int(np.ceil(meta["wall_seconds"] / w.c["dt"]))
@@ -265,7 +270,9 @@ class Controller:
         return guide, weight
 
     def observe(self, row):
-        reward = row["qos_score"] if self.selector.qos else row["objective"]
+        reward = (
+            row.get("planning_score", row["qos_score"]) if self.selector.qos else row["objective"]
+        )
         self.recent.append(reward)
         a = self.active
         if a is not None:

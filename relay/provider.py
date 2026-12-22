@@ -5,10 +5,12 @@ import hashlib
 import json
 import os
 import time
+from http.client import IncompleteRead, RemoteDisconnected
 from pathlib import Path
 from urllib import error, request
 
 from .plans import eligible, search
+from .routing import diagnostics
 
 ENDPOINT = "https://agi.tongji.edu.cn/v1/chat/completions"
 
@@ -97,7 +99,20 @@ def payload(w, memory, baseline, model):
             "A parent >= UAV count denotes a ship. -1 means disconnected. "
             "Respect max_moving_uavs_per_slot over the entire planning horizon."
         )
+    if w.balance:
+        flow = diagnostics(w.net, w.demand, c)
+        state.update(
+            edge_flows=flow["edge_flows"].tolist(),
+            edge_load=flow["edge_load"].round(3).tolist(),
+            used_gateways=flow["used_gateways"],
+        )
+        instruction += (
+            " edge_load is demand divided by capacity on each UAV's outgoing link. "
+            "Prefer redundant ship gateways, move a backup before a critical UAV expires, "
+            "and distribute flows to avoid loads above one."
+        )
     return {
+        **({"max_tokens": p["max_tokens"]} if "max_tokens" in p else {}),
         "model": model,
         "temperature": p["generation_temp"],
         "messages": [
@@ -123,7 +138,7 @@ class Provider:
                 if entry.get("backend") == "tongji" and entry.get("status") == "ok":
                     self.records[entry["hash"]] = entry["proposals"]
 
-    def query(self, w, memory, baseline=False):
+    def query(self, w, memory, baseline=False, *, remaining=None):
         meta = {"backend": self.mode, "model": self.model, "status": "ok", "tokens": None}
         if self.mode == "rule":
             return search(w, baseline), meta
@@ -148,42 +163,76 @@ class Provider:
                 "Content-Type": "application/json",
             },
         )
-        self.used += 1
+        planner = w.c["planner"]
+        attempts = min(1 + planner.get("http_retries", 0), self.limit - self.used)
+        if remaining is not None:
+            attempts = min(attempts, remaining)
+        if attempts < 1:
+            raise RuntimeError("本回合请求预算已耗尽")
+        # 保持原有连接设置并拒绝重定向。错误只记录类别，不记录凭据或响应正文。
+        opener = request.build_opener(request.ProxyHandler({}), NoRedirect())
         start = time.monotonic()
+        meta["errors"] = []
         try:
-            # 强制空代理，避免 urllib 拾取系统代理
-            proxy_handler = request.ProxyHandler({})
-            opener = request.build_opener(proxy_handler, NoRedirect())
-            with opener.open(req, timeout=w.c["planner"].get("http_timeout", 300)) as resp:
-                response = json.loads(resp.read())
-                meta["tokens"] = response.get("usage", {}).get("total_tokens")
-                text = response["choices"][0]["message"]["content"].strip()
-
-                stripped = text.removeprefix("```json").removesuffix("```").strip()
-                parsed = json.loads(
-                    stripped,
-                    parse_constant=reject_number,
-                )
-                plans = parsed["plans"]
-                if not isinstance(plans, list):
-                    raise TypeError("plans must be list")
-                plans = plans[: w.c["planner"]["candidates"]]
-                json.dumps(plans, allow_nan=False)
-                meta["proposals"] = plans
-                return plans, meta
-        except error.HTTPError as exc:
-            if exc.code == 400:
-                raise RuntimeError(
-                    "同济接口返回 HTTP 400，请核对 --model 是否为平台模型 ID，以及模型是否支持当前请求参数。"
-                    "密钥只放在环境变量 TONGJI_API_KEY 中。"
-                ) from None
-            if exc.code in (401, 403, 404, 429):
-                raise RuntimeError(
-                    f"同济接口返回 HTTP {exc.code}，请核对接口协议、权限、模型和额度"
-                ) from None
-            meta["status"] = f"http_{exc.code}"
-            return [], meta
-        except Exception as exc:
+            for attempt in range(attempts):
+                if attempt:
+                    time.sleep(2 ** min(attempt - 1, 3))
+                self.used += 1
+                meta["attempts"] = attempt + 1
+                try:
+                    with opener.open(req, timeout=planner.get("http_timeout", 300)) as resp:
+                        response = json.loads(resp.read())
+                    break
+                except error.HTTPError as exc:
+                    if exc.code == 400:
+                        raise RuntimeError(
+                            "同济接口返回 HTTP 400，请核对 --model 是否为平台模型 ID，以及模型是否支持当前请求参数。"
+                            "密钥只放在环境变量 TONGJI_API_KEY 中。"
+                        ) from None
+                    if exc.code in (401, 403, 404, 429):
+                        raise RuntimeError(
+                            f"同济接口返回 HTTP {exc.code}，请核对接口协议、权限、模型和额度"
+                        ) from None
+                    meta["errors"].append(f"http_{exc.code}")
+                    if exc.code not in (502, 503, 504):
+                        meta["status"] = meta["errors"][-1]
+                        return [], meta
+                except (
+                    error.URLError,
+                    TimeoutError,
+                    ConnectionError,
+                    IncompleteRead,
+                    RemoteDisconnected,
+                ) as exc:
+                    name = type(exc).__name__
+                    if isinstance(exc, error.URLError):
+                        name += ":" + type(exc.reason).__name__
+                    meta["errors"].append(name)
+            else:
+                meta["status"] = meta["errors"][-1].split(":")[0]
+                return [], meta
+            meta["tokens"] = response.get("usage", {}).get("total_tokens")
+            text = response["choices"][0]["message"]["content"].strip()
+            parsed = json.loads(
+                text.removeprefix("```json").removesuffix("```").strip(),
+                parse_constant=reject_number,
+            )
+            plans = parsed["plans"]
+            if not isinstance(plans, list):
+                raise TypeError("plans must be list")
+            plans = plans[: planner["candidates"]]
+            json.dumps(plans, allow_nan=False)
+            meta["proposals"] = plans
+            return plans, meta
+        except (
+            ValueError,
+            KeyError,
+            IndexError,
+            TypeError,
+            AttributeError,
+            OverflowError,
+            OSError,
+        ) as exc:
             meta["status"] = type(exc).__name__
             return [], meta
         finally:

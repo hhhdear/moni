@@ -2,9 +2,11 @@
 
 import numpy as np
 
-from .radio import links, reach
+from .radio import links, reach, single_move_links
+from .routing import balance_tree, capacities, edge_capacity, path_load, pressure
 
 QOS_POLICIES = ("qippo", "cfppo")
+CF_EXECUTORS = ("A3", "A4", "A6", "A6-H1")
 
 
 def fair_rates(owner, parent, access, capacity):
@@ -40,7 +42,7 @@ def allocate(ship, air, owner, parent, access, c):
     ).reshape(owner.shape)
 
 
-def forecast(edges, alive, life, c):
+def forecast(edges, alive, life, c, *, balance_demand=0, detail=False):
     """与 radio.network 一致的最少跳数及剩余寿命选路，维度为候选 × 节点。"""
     ship, air, access = edges
     limit = 10 ** (c["threshold_db"] / 10)
@@ -52,8 +54,18 @@ def forecast(edges, alive, life, c):
     links = access * (hops[:, None, :] > 0)
     rates = links.max(-1)
     owner = np.where(rates > 0, links.argmax(-1), -1)
+    if balance_demand or detail:
+        cap = capacities(ship, air, c)
+        parent = balance_tree(owner, parent, hops, air, cap, balance_demand, limit)
     shared = allocate(ship, air, owner, parent, rates, c)
-    return rates, shared, (hops > 0).mean(-1)
+    result = rates, shared, (hops > 0).mean(-1)
+    if detail:
+        penalty = np.zeros(len(parent))
+        if balance_demand:
+            _, load = path_load(owner, parent)
+            penalty, _ = pressure(load, edge_capacity(cap, parent), balance_demand)
+        return (*result, penalty, hops)
+    return result
 
 
 def service(shared, demand):
@@ -85,7 +97,7 @@ def terms(rates, eta, used, met, fill, demand, c):
     )
 
 
-def evaluate(w, actions):
+def evaluate(w, actions, *, detail=False):
     """同一当前海况下的动作反事实。能源、寿命窗口及通信门限与环境一致。"""
     used = np.minimum(w.energy, w.cost[np.arange(w.n), actions])
     energy = w.energy - used
@@ -95,18 +107,25 @@ def evaluate(w, actions):
         window = window[1:]
     avg = (used + sum(window)) / (len(window) + 1)
     life = np.maximum(energy - w.c["critical"], 0) * alive / np.maximum(avg, 1e-9)
-    edges = links(w.x + w.moves[actions], w.boats, w.wave, w.c)
-    rates, shared, eta = forecast(edges, alive, life, w.c)
+    edges = (
+        single_move_links(w, actions)
+        if detail
+        else links(w.x + w.moves[actions], w.boats, w.wave, w.c)
+    )
+    rates, shared, eta, *extra = forecast(
+        edges, alive, life, w.c, balance_demand=w.demand if w.balance else 0, detail=detail
+    )
     met, fill = service(shared, w.demand)
-    return terms(rates, eta, used, met, fill, w.demand, w.c)
+    values = terms(rates, eta, used, met, fill, w.demand, w.c)
+    return (values, *extra) if detail else values
 
 
-def candidates(w):
+def candidates(w, *, detail=False):
     """全体悬停或任一存活机执行一个合法非零动作。首行总是共同参照。"""
     i, a = np.nonzero(w.mask[:, 1:] & (not w.outage))
     actions = np.zeros((len(i) + 1, w.n), dtype=int)
     actions[1 + np.arange(len(i)), i] = a + 1
-    return actions, evaluate(w, actions)
+    return actions, evaluate(w, actions, detail=detail)
 
 
 def difference(w, action):

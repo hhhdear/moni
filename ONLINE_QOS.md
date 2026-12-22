@@ -1,5 +1,7 @@
 # S11 的 QIPPO 与 CFPPO 在线对照
 
+可选的 [A3 负载均衡与 A6-H1 提前接替](ABLATION.md#接入在线实验) 已接入 CFPPO 在线对照。下文未加 `--cf-executor` 的命令仍使用原版底层。
+
 ## P2 和吞吐达标率衡量什么
 
 `objective` 是原模型优化问题 P2 的目标值，越大越好，允许超过 1。按 [默认配置](maritime.json)，对 8 架无人机和 240 个时隙取平均后，可从 `summary.csv` 重算：

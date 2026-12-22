@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from relay.provider import model_id_arg
-from relay.qos import QOS_POLICIES
+from relay.qos import CF_EXECUTORS, QOS_POLICIES
 from relay.scenarios import NAMES
 
 ROOT = Path(__file__).resolve().parent
@@ -106,6 +106,7 @@ def train_stage(args, kind, models, selector):
         args.action_mode,
         "--out",
         selector.parent,
+        *(["--cf-executor", args.cf_executor] if args.cf_executor else []),
         *common,
     )
 
@@ -130,6 +131,10 @@ def print_summary(path: Path):
         "objective",
         "loss_boat_seconds",
         "requests",
+        "api_attempts",
+        "requests_ok",
+        "selections",
+        "adopted",
         "updates",
         "tokens",
     )
@@ -206,6 +211,9 @@ def main():
     parser.add_argument(
         "--model", type=model_id_arg, help="平台模型 ID，密钥只通过 TONGJI_API_KEY 设置"
     )
+    parser.add_argument(
+        "--cf-executor", choices=CF_EXECUTORS, help="CFPPO 自主组和在线组启用相同的增强策略"
+    )
     parser.add_argument("--replay", type=Path, help="replay 后端的事件文件")
     parser.add_argument(
         "--max-calls",
@@ -254,6 +262,8 @@ def main():
     qos = kinds[0] in QOS_POLICIES
     if args.action_mode is None:
         args.action_mode = "argmax" if qos else "sample"
+    if args.cf_executor and (args.low_kind != "cfppo" or args.action_mode != "argmax"):
+        parser.error("--cf-executor 需要 --low-kind cfppo 和 argmax 动作")
     if args.kd_schedule and qos:
         parser.error("QIPPO 和 CFPPO 无离线蒸馏，在线指导请用 --mix-schedule")
     if args.selector and (len(kinds) > 1 or args.train or args.train_selector):
@@ -266,9 +276,11 @@ def main():
     out = out.resolve()
     if out == models or out in models.parents:
         parser.error("--models 不能位于 --out 目录内部（relay run 要求输出目录为空）")
+    selector_suffix = f"-{args.cf_executor}" if args.cf_executor else ""
     selectors = {
         k: (
-            args.selector or models / (f"selector-{k}" if qos else "selector") / "selector.pt"
+            args.selector
+            or models / (f"selector-{k}{selector_suffix}" if qos else "selector") / "selector.pt"
         ).resolve()
         for k in kinds
     }
@@ -350,6 +362,8 @@ def evaluate(args, kind, models, selector, out, limit):
         "--out",
         out,
     ]
+    if args.cf_executor:
+        run_args += ["--cf-executor", args.cf_executor]
     if args.randomize:
         run_args.append("--randomize")
     if args.config:

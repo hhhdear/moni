@@ -21,6 +21,8 @@ Bash 环境把激活命令换成 `source .venv/bin/activate`。仅用 CPU 时可
 
 ## 合成通信压力测试与在线权重
 
+**[S11 负载均衡、前瞻和提前接替实验](ABLATION.md)**。先用 `python -m relay.ablation --help` 查看本地配对运行方式。已训练的 CFPPO 可直接试 A3 和 A6-H1，原版保留为 A1。
+
 **[S11 在线实验与 P2 指标说明](ONLINE_QOS.md)**。运行 `run_s0_all.py --scenario S11 --low-kind both` 时，QIPPO 与 CFPPO 分别配对评估自主策略及四种在线方法。首次使用已有低层模型时，加 `--models <检查点目录> --train-selector`。默认使用本地规则，真实调用需显式启用。
 
 见 [模型、仿真对照与复现方法](PRESSURE.md)。以下命令不访问大模型接口。第一条关闭教师运行 S9–S11 和六种对照，第二条用规则教师让四个在线组与 MRLMN 共用同一低层检查点。
@@ -340,7 +342,7 @@ $env:TONGJI_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "同济
 
 如果曾在 `--model` 后误填真实密钥，请立即在平台撤销并更换。旧版日志和实验目录的 `settings.json` 可能包含该值。请勿分享这些文件。
 
-接口地址硬编码在 `relay/provider.py`：`https://agi.tongji.edu.cn/v1/chat/completions`。真实调用需要显式指定 `--provider tongji --model "<模型ID>" --max-calls <正数>`。调用上限按**每条命令的整个进程**计算，包含所有方法、场景和回合；每次新命令重新计数。上限是请求数，不限制平台资费。程序拒绝 HTTP 重定向，且不会自动重试。
+接口地址硬编码在 `relay/provider.py`：`https://agi.tongji.edu.cn/v1/chat/completions`。真实调用需要显式指定 `--provider tongji --model "<模型ID>" --max-calls <正数>`。调用上限按**每条命令的整个进程**计算，包含所有方法、场景和回合；每次新命令重新计数。上限是请求数，不限制平台资费。程序拒绝 HTTP 重定向，默认不重试。可在配置中显式设置 `planner.http_retries`，每次尝试均计入调用上限。详见[请求统计](ABLATION.md#接入在线实验)。
 
 真实调用示例：
 
