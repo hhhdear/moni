@@ -1,0 +1,16 @@
+{"kind": "request", "slot": 1, "reasons": ["initial"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "RemoteDisconnected", "tokens": null, "hash": "dc548fbcd0744e6caae447f8456005589a45f7544e68a08327821b35e8e11358", "wall_seconds": 28.85899999999674}
+{"slot": 3, "kind": "response", "request": 1, "status": "RemoteDisconnected", "valid": 0}
+{"kind": "request", "slot": 8, "reasons": ["coverage"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "7cd1c324d30c96224f1d21be64495960e8fc4ef8216cd758dc1a7c9c47568f4b", "wall_seconds": 0.1880000000091968}
+{"slot": 10, "kind": "response", "request": 8, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 13, "reasons": ["reward"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "eb5f9db282ee817744c073a3806757398aa41ba212b56ef6cdc1a03d8ea2e7b7", "wall_seconds": 0.046999999991385266}
+{"slot": 15, "kind": "response", "request": 13, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 18, "reasons": ["reward"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "db779247892c311e28254948a5d8c1c559629ca842269813864238a30ca932e5", "wall_seconds": 0.04700000000593718}
+{"slot": 20, "kind": "response", "request": 18, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 54, "reasons": ["sea"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "e1bf1bf00ac0e667931e44dca2b09105cf6b633301012086851e2739bf6072ac", "wall_seconds": 0.031000000002677552}
+{"slot": 56, "kind": "response", "request": 54, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 89, "reasons": ["boats"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "58f5f5723d4f4d954018c12f9545cb03da7f4ae7ab13dd78a94d4f23ef7de5b8", "wall_seconds": 0.031000000002677552}
+{"slot": 91, "kind": "response", "request": 89, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 94, "reasons": ["boats"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "d97b36101205632e1bda721a09ca128562d37ce2556e9cb019b75f3cb013d8e4", "wall_seconds": 0.015999999988707714}
+{"slot": 96, "kind": "response", "request": 94, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 99, "reasons": ["boats"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "539b8d83d768082c239139f1bf915093dff209372c5e047318aebf0a10d0eeac", "wall_seconds": 0.03200000000651926}
+{"slot": 101, "kind": "response", "request": 99, "status": "URLError", "valid": 0}
