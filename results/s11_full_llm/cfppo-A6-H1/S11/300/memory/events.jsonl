@@ -1,0 +1,16 @@
+{"kind": "request", "slot": 1, "reasons": ["initial"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "a59317a9f22141f1bc395f52f5ad62cc02bcfcb397c949a3b936f2ef6ad70cb0", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.030999999988125637}
+{"slot": 3, "kind": "response", "request": 1, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 54, "reasons": ["sea", "coverage"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "7b5784ce561fa7e9dc3c53b37afe1bb64029ca1603ee06f658e1bcf8d6e0fa6a", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.015000000013969839}
+{"slot": 56, "kind": "response", "request": 54, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 59, "reasons": ["reward"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "6d800a32a692687a4605ddd116b8fefc03316534d06183053487010bb8e8b921", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.030999999988125637}
+{"slot": 61, "kind": "response", "request": 59, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 64, "reasons": ["reward"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "9d4a768de515dd442fd6980d8a029256ee6deb1c89d04f8528f463559fc85b13", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.030999999988125637}
+{"slot": 66, "kind": "response", "request": 64, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 79, "reasons": ["risk"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "c37a32d3a2bad011abced00de95c0e17bdc43c25a80b40474d1cd5552f08a926", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.015000000013969839}
+{"slot": 81, "kind": "response", "request": 79, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 89, "reasons": ["boats"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "fe12a6e17f121570cfae3353de1e128ceee4881344ac630de626bbc2e3ddbd96", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.01600000000325963}
+{"slot": 91, "kind": "response", "request": 89, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 94, "reasons": ["boats"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "4b10d16e4f6fab9a6ef41a59eb344d1f0cdf6b1071c75542485bab5a4c4732b8", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.030999999988125637}
+{"slot": 96, "kind": "response", "request": 94, "status": "URLError", "valid": 0}
+{"kind": "request", "slot": 99, "reasons": ["boats"], "memories": 0, "delay": 2, "backend": "tongji", "model": "DeepSeek-V4.1-Flash", "status": "URLError", "tokens": null, "hash": "31ebf3ecbd21cf0fefd13afd33bbc6ccfaf43e905277c1d50895c2457be05947", "errors": ["URLError:gaierror"], "attempts": 1, "wall_seconds": 0.0470000000204891}
+{"slot": 101, "kind": "response", "request": 99, "status": "URLError", "valid": 0}
