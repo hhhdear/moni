@@ -7,7 +7,7 @@ import numpy as np
 from .routing import balance_tree, capacities
 
 
-def snr(p, q, wave, c, access=False):
+def snr(p, q, wave, c, access=False, *, tx_w=None):
     """p 发射，q 接收。坐标数组的末维为 xyz，返回线性 SNR。"""
     d = np.linalg.norm(p - q, axis=-1)
     # 同机对角元素不参与建图
@@ -21,7 +21,7 @@ def snr(p, q, wave, c, access=False):
     delta = 4 * p[..., 2] * q[..., 2] / (reflected + d)
     field = 1 / d + reflection * np.exp(-1j * k * delta) / reflected
     power = (
-        c["tx_usv" if access else "tx_uav"]
+        (c["tx_usv" if access else "tx_uav"] if tx_w is None else tx_w)
         * c["gain_tx"]
         * c["gain_rx"]
         * abs(field / (2 * k)) ** 2
@@ -34,6 +34,15 @@ def snr(p, q, wave, c, access=False):
     return power / (c["bandwidth"] * 10 ** ((-174 + c["nf_db"] - 30) / 10))
 
 
+def surface_inr(source, x, wave, c):
+    """海面同频源在各接收机产生的干噪比。机间 SINR 因此具有方向性。"""
+    p = np.asarray(source["xyz"], float)
+    power = source["power_w"]
+    uav = snr(p, x, wave, c, True, tx_w=power)
+    ships = snr(p, np.asarray(c["ships"]), wave, c, tx_w=power)
+    return uav, ships
+
+
 def links(x, boats, wave, c):
     """返回 机→舰 SNR、机→机 SNR、艇→机合格接入速率。"""
     ship = snr(x[..., :, None, :], np.asarray(c["ships"]), wave, c)
@@ -41,6 +50,11 @@ def links(x, boats, wave, c):
         ship *= 10 ** (-c["ship_loss_db"] / 10)
     air = snr(x[..., :, None, :], x[..., None, :, :], wave, c)
     up = snr(boats[:, None, :], x[..., None, :, :], wave, c, True)
+    if c.get("cochannel"):
+        uav_inr, ship_inr = surface_inr(c["cochannel"], x, wave, c)
+        ship /= 1 + ship_inr
+        air /= 1 + uav_inr[..., None, :]
+        up /= 1 + uav_inr[..., None, :]
     limit = 10 ** (c["threshold_db"] / 10)
     return ship, air, np.where(up >= limit, c["bandwidth"] * np.log2(1 + up), 0)
 
@@ -141,6 +155,9 @@ def single_move_links(w, actions):
     b, i = np.nonzero(actions)
     if np.unique(b).size != b.size:
         raise ValueError("增量试算每时隙最多移动一架机")
+    if w.c.get("cochannel"):
+        # 移动改变收、发两种方向的干噪比，不能镜像同一行。
+        return links(w.x + w.moves[actions], w.boats, w.wave, w.c)
     ship, air, access = [
         np.broadcast_to(v, (len(actions), *v.shape)).copy()
         for v in links(w.x, w.boats, w.wave, w.c)
