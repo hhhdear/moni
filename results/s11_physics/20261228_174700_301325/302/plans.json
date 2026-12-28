@@ -1,0 +1,273 @@
+{
+  "slot": 89,
+  "delay_slots": 2,
+  "initial_xyz": [
+    [
+      4000.0,
+      0.0,
+      120.0
+    ],
+    [
+      8000.0,
+      0.0,
+      120.0
+    ],
+    [
+      12000.0,
+      0.0,
+      120.0
+    ],
+    [
+      16000.0,
+      0.0,
+      105.0
+    ],
+    [
+      8000.0,
+      -2000.0,
+      120.0
+    ],
+    [
+      12000.0,
+      -2000.0,
+      120.0
+    ],
+    [
+      17053.553390593275,
+      -1787.8679656440363,
+      120.0
+    ],
+    [
+      16441.421356237308,
+      2000.0,
+      105.0
+    ]
+  ],
+  "stats": {
+    "chains": 60,
+    "evaluated": 732,
+    "all_met_endpoints": 723
+  },
+  "candidates": [
+    {
+      "name": "path_1",
+      "xyz": [
+        [
+          7400.0,
+          0.0,
+          75.0
+        ],
+        [
+          12000.0,
+          0.0,
+          105.0
+        ],
+        [
+          16000.0,
+          0.0,
+          105.0
+        ],
+        [
+          7200.0,
+          -2000.0,
+          75.0
+        ],
+        [
+          12000.0,
+          -2000.0,
+          90.0
+        ],
+        [
+          16953.553390593275,
+          -1787.8679656440363,
+          60.0
+        ],
+        [
+          16441.421356237308,
+          2000.0,
+          105.0
+        ]
+      ],
+      "proposal_chains": [
+        [
+          2,
+          3,
+          4,
+          8
+        ],
+        [
+          5,
+          6,
+          7
+        ]
+      ],
+      "estimated_moves": 28,
+      "static_met_boats": 12
+    },
+    {
+      "name": "path_2",
+      "xyz": [
+        [
+          7400.0,
+          0.0,
+          75.0
+        ],
+        [
+          12000.0,
+          0.0,
+          75.0
+        ],
+        [
+          16000.0,
+          0.0,
+          120.0
+        ],
+        [
+          7200.0,
+          -2000.0,
+          75.0
+        ],
+        [
+          12000.0,
+          -2000.0,
+          90.0
+        ],
+        [
+          17053.553390593275,
+          -1787.8679656440363,
+          120.0
+        ],
+        [
+          16441.421356237308,
+          2000.0,
+          75.0
+        ]
+      ],
+      "proposal_chains": [
+        [
+          2,
+          3,
+          8
+        ],
+        [
+          5,
+          6,
+          4,
+          7
+        ]
+      ],
+      "estimated_moves": 28,
+      "static_met_boats": 12
+    },
+    {
+      "name": "path_3",
+      "xyz": [
+        [
+          7400.0,
+          0.0,
+          75.0
+        ],
+        [
+          12000.0,
+          0.0,
+          105.0
+        ],
+        [
+          16000.0,
+          0.0,
+          105.0
+        ],
+        [
+          7200.0,
+          -2000.0,
+          75.0
+        ],
+        [
+          12100.0,
+          -2000.0,
+          75.0
+        ],
+        [
+          16853.553390593275,
+          -1787.8679656440363,
+          105.0
+        ],
+        [
+          16441.421356237308,
+          2000.0,
+          105.0
+        ]
+      ],
+      "proposal_chains": [
+        [
+          2,
+          3,
+          4,
+          8
+        ],
+        [
+          5,
+          6,
+          7
+        ]
+      ],
+      "estimated_moves": 28,
+      "static_met_boats": 12
+    }
+  ],
+  "frozen_predictions": {
+    "local": {
+      "arrival": "no_candidate",
+      "valid": 0,
+      "selected": "",
+      "guide_opportunities": 0,
+      "changed_steps": 0,
+      "first_change_offset": null,
+      "met_boat_s": 0,
+      "lost_boat_s": 0,
+      "mean_fill": 0.6571648471639101,
+      "multi_exit_s": 0,
+      "energy_kj": 362.674
+    },
+    "path_1": {
+      "arrival": "checked",
+      "valid": 1,
+      "selected": "path_1",
+      "guide_opportunities": 33,
+      "changed_steps": 31,
+      "first_change_offset": 16,
+      "met_boat_s": 0,
+      "lost_boat_s": 180,
+      "mean_fill": 0.6192195428929171,
+      "multi_exit_s": 0,
+      "energy_kj": 364.3705
+    },
+    "path_2": {
+      "arrival": "checked",
+      "valid": 1,
+      "selected": "path_2",
+      "guide_opportunities": 33,
+      "changed_steps": 32,
+      "first_change_offset": 16,
+      "met_boat_s": 0,
+      "lost_boat_s": 540,
+      "mean_fill": 0.5565569442036403,
+      "multi_exit_s": 0,
+      "energy_kj": 364.181
+    },
+    "path_3": {
+      "arrival": "checked",
+      "valid": 1,
+      "selected": "path_3",
+      "guide_opportunities": 33,
+      "changed_steps": 31,
+      "first_change_offset": 16,
+      "met_boat_s": 0,
+      "lost_boat_s": 60,
+      "mean_fill": 0.6402120590143495,
+      "multi_exit_s": 0,
+      "energy_kj": 364.5075
+    }
+  },
+  "screened_choice": "local"
+}
