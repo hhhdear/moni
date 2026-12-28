@@ -89,7 +89,7 @@ def candidates(raw, count):
     return result
 
 
-def query(body, count, timeout):
+def query(body, count, timeout, *, parse=candidates, invalid="bad_coordinates"):
     """One non-streaming direct POST, no redirects, retries or key logging."""
     req = request.Request(
         URL,
@@ -127,8 +127,8 @@ def query(body, count, timeout):
         else:
             text = choice["message"]["content"].strip()
             obj = json.loads(text.removeprefix("```json").removesuffix("```").strip())
-            raw = candidates(obj["plans"], count)
-            meta["status"] = "ok" if raw else "bad_coordinates"
+            raw = parse(obj["plans"], count)
+            meta["status"] = "ok" if raw else invalid
     except error.HTTPError as exc:
         meta["status"] = f"http_{exc.code}"
         exc.close()
