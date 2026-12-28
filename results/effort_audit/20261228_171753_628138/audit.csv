@@ -1,0 +1,8 @@
+﻿branch,endpoint_met_estimate,moves_after_wait,different_actions_vs_local,first_all_met_slot,delta_met_boat_s,delta_lost_boat_s,delta_fill_pp,delta_energy_kj,arrival,valid,selected,guide_opportunities,changed_steps,first_change_offset,met_boat_s,lost_boat_s,mean_fill,multi_exit_s,energy_kj
+local,,58,0,,0,0,0.0,0.0,no_candidate,0,,0,0,,0,0,0.6463175667274618,0,364.188
+low,0,58,58,,0,0,0.33694,0.51,checked,3,candidate_3,32,32,2,0,0,0.649686946196186,0,364.698
+candidate_1,0,58,0,,0,0,0.0,0.0,checked,1,,0,0,,0,0,0.6463175667274618,0,364.188
+candidate_2,0,58,0,,0,0,0.0,0.0,checked,1,,0,0,,0,0,0.6463175667274618,0,364.188
+candidate_3,0,58,58,,0,0,0.33694,0.51,checked,1,candidate_3,32,32,2,0,0,0.649686946196186,0,364.698
+reference_90,0,53,58,,0,0,0.06419,0.108,checked,1,reference_90,36,36,2,0,0,0.6469594673048091,0,364.296
+reference_split,12,20,58,77,2340,0,22.65385,-2.025,checked,1,reference_split,58,58,2,2340,0,0.8728560739712592,195,362.163
