@@ -37,21 +37,25 @@ LEVELS = ("low", "high", "max")
 STATES = ("initial", "overload", "risk")
 
 
+def overloaded(w):
+    diag = diagnostics(w.net, w.demand, w.c)
+    return (
+        w.net.coverage == 1
+        and w.met == 0
+        and diag["used_gateways"] == 1
+        and diag["overload"] > 0
+    )
+
+
 def collect(c, agent, seed, states):
     """Take snapshots before acting. No lookahead into future observations."""
     w = World(c, Trace(c, "S11", seed, True), online_kind="cfppo", balance=True)
     planner = Planner.for_executor(agent, "A6-H1")
     saved = {}
     while w.slot + c["planner"]["horizon"] <= c["slots"]:
-        diag = diagnostics(w.net, w.demand, c)
         condition = {
             "initial": w.slot == 1,
-            "overload": (
-                w.net.coverage == 1
-                and w.met == 0
-                and diag["used_gateways"] == 1
-                and diag["overload"] > 0
-            ),
+            "overload": overloaded(w),
             "risk": w.risk.max() >= c["risk"]["critical"],
         }
         if not w.outage and eligible(w).any():
@@ -156,7 +160,11 @@ def score(plan):
 
 def evaluate(snapshot, proposals=(), delay=0):
     """At time t+d validate the candidates using the updated world, then guide softly."""
-    w, planner = deepcopy(snapshot)
+    return run_window(*deepcopy(snapshot), proposals, delay)
+
+
+def run_window(w, planner, proposals, delay, record=None):
+    """Advance an owned snapshot, keeping the planner queue available for continuation."""
     p = w.c["planner"]
     active = None
     accepted = 0
@@ -196,6 +204,8 @@ def evaluate(snapshot, proposals=(), delay=0):
             raise ValueError("Illegal action")
         acts.append(action.tolist())
         row = w.step(action)
+        if record is not None:
+            record(row, diag)
         cost += float(row["cost_j"])
         # A movement influences the next slot. Compare t+1 through t+H, including waiting.
         met += int(np.count_nonzero(w.shared >= w.demand))

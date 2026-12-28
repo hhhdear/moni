@@ -98,8 +98,8 @@ def paired_layouts(w, terminals, budget):
             break
 
 
-def propose(w, *, span=15, keep=8, budget=1024):
-    """返回至多三个目标集和搜索计数。保留原验算、分配和飞行安全模块的最终决定权。"""
+def propose(w, *, span=15, keep=8, budget=1024, return_pool=False):
+    """默认返回前三个目标集。return_pool 仅放宽输出数量，保持全网评估预算不变。"""
     if w.n > 8 or len(w.c["ships"]) != 1 or w.c.get("cochannel") or not w.balance:
         raise ValueError("仅支持至多 8 机、单舰、无干扰且启用负载均衡的模型")
     if not (0 <= span <= 60 and 1 <= keep <= 16 and 1 <= budget <= 16384):
@@ -147,6 +147,6 @@ def propose(w, *, span=15, keep=8, budget=1024):
                 "static_met_boats": int(met[j]),
             }
         )
-        if len(plans) >= w.c["planner"]["candidates"]:
+        if not return_pool and len(plans) >= w.c["planner"]["candidates"]:
             break
     return plans, stats
