@@ -1,0 +1,316 @@
+{
+  "tag": {
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "version": 1
+  },
+  "seed": 2302,
+  "mode": "clean",
+  "slot": 53,
+  "initial": [
+    1.0,
+    0.0,
+    0.6508317710144073,
+    1.0,
+    0.7631916666666667,
+    0.125
+  ],
+  "source": null,
+  "names": [
+    "local",
+    "path_1",
+    "path_2",
+    "path_3",
+    "path_11",
+    "path_16",
+    "path_4"
+  ],
+  "topology": [
+    [
+      [
+        2,
+        3,
+        4,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      [
+        2,
+        3,
+        4,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      [
+        2,
+        3,
+        4,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      [
+        1,
+        2,
+        3,
+        8
+      ],
+      [
+        5,
+        6,
+        4,
+        7
+      ]
+    ],
+    [
+      [
+        1,
+        5,
+        3,
+        8
+      ],
+      [
+        2,
+        6,
+        4,
+        7
+      ]
+    ],
+    [
+      [
+        2,
+        3,
+        4,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ]
+  ],
+  "forecast": [
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6589370467342265,
+        "energy_kj": 181.974
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6591533264891299,
+        "energy_kj": 363.348
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6599496663682936,
+        "energy_kj": 721.292
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.820404205336004,
+        "energy_kj": 181.161
+      },
+      "60": {
+        "met_boat_s": 2640,
+        "lost_boat_s": 0,
+        "mean_fill": 0.910202102668002,
+        "energy_kj": 361.761
+      },
+      "120": {
+        "met_boat_s": 4260,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8578015002650438,
+        "energy_kj": 720.269
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.820404205336004,
+        "energy_kj": 181.212
+      },
+      "60": {
+        "met_boat_s": 2640,
+        "lost_boat_s": 0,
+        "mean_fill": 0.910202102668002,
+        "energy_kj": 361.812
+      },
+      "120": {
+        "met_boat_s": 4260,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8552868522640215,
+        "energy_kj": 720.494
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8212350566645414,
+        "energy_kj": 181.161
+      },
+      "60": {
+        "met_boat_s": 2640,
+        "lost_boat_s": 0,
+        "mean_fill": 0.9106175283322707,
+        "energy_kj": 361.761
+      },
+      "120": {
+        "met_boat_s": 4260,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8580092130971781,
+        "energy_kj": 720.329
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 780,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8085957188630893,
+        "energy_kj": 181.179
+      },
+      "60": {
+        "met_boat_s": 2580,
+        "lost_boat_s": 0,
+        "mean_fill": 0.9042978594315446,
+        "energy_kj": 361.779
+      },
+      "120": {
+        "met_boat_s": 4200,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8563587469617681,
+        "energy_kj": 720.827
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 420,
+        "lost_boat_s": 0,
+        "mean_fill": 0.7765538727011452,
+        "energy_kj": 181.326
+      },
+      "60": {
+        "met_boat_s": 2220,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8882769363505726,
+        "energy_kj": 361.926
+      },
+      "120": {
+        "met_boat_s": 3840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8486576024456635,
+        "energy_kj": 720.38
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.81000281861208,
+        "energy_kj": 181.161
+      },
+      "60": {
+        "met_boat_s": 2640,
+        "lost_boat_s": 0,
+        "mean_fill": 0.90500140930604,
+        "energy_kj": 361.761
+      },
+      "120": {
+        "met_boat_s": 4260,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8526865055830405,
+        "energy_kj": 720.149
+      }
+    }
+  ],
+  "actual": [
+    {
+      "met_boat_s": 8000,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1398.525,
+      "mean_fill": 0.8493697199606378
+    },
+    {
+      "met_boat_s": 12260,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.623,
+      "mean_fill": 0.9495744747179807
+    },
+    {
+      "met_boat_s": 12260,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.425,
+      "mean_fill": 0.9487892328571114
+    },
+    {
+      "met_boat_s": 12260,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.767,
+      "mean_fill": 0.9495247484352954
+    },
+    {
+      "met_boat_s": 12260,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.623,
+      "mean_fill": 0.9485985495179469
+    },
+    {
+      "met_boat_s": 11900,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1397.319,
+      "mean_fill": 0.9458026079911169
+    },
+    {
+      "met_boat_s": 12260,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.623,
+      "mean_fill": 0.9485941142019061
+    }
+  ],
+  "generation_s": 2.584187733998988,
+  "search_s": 9.751761644001817
+}

@@ -1,0 +1,315 @@
+{
+  "tag": {
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "version": 1
+  },
+  "seed": 2106,
+  "mode": "clean",
+  "slot": 56,
+  "initial": [
+    1.0,
+    0.0,
+    0.6508317710144073,
+    1.0,
+    0.7523238095238095,
+    0.125
+  ],
+  "source": null,
+  "names": [
+    "local",
+    "path_1",
+    "path_2",
+    "path_3",
+    "path_9",
+    "path_10",
+    "path_4"
+  ],
+  "topology": [
+    [
+      [
+        2,
+        3,
+        4,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      [
+        2,
+        3,
+        4,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      [
+        1,
+        2,
+        3,
+        8
+      ],
+      [
+        5,
+        6,
+        4,
+        7
+      ]
+    ],
+    [
+      [
+        1,
+        5,
+        6,
+        8
+      ],
+      [
+        2,
+        3,
+        4,
+        7
+      ]
+    ],
+    [
+      [
+        2,
+        3,
+        8
+      ],
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      [
+        1,
+        2,
+        3,
+        8
+      ],
+      [
+        5,
+        6,
+        4,
+        7
+      ]
+    ]
+  ],
+  "forecast": [
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.659107368652707,
+        "energy_kj": 181.425
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6591345548536371,
+        "energy_kj": 362.61
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6598586192261141,
+        "energy_kj": 718.3055
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6580210794305319,
+        "energy_kj": 181.992
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6447260578515942,
+        "energy_kj": 364.392
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6562618825452418,
+        "energy_kj": 720.8645
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6568551777620695,
+        "energy_kj": 181.992
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6444260855627906,
+        "energy_kj": 364.392
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6550541913716608,
+        "energy_kj": 720.8675
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 600,
+        "lost_boat_s": 0,
+        "mean_fill": 0.7718495723138266,
+        "energy_kj": 181.299
+      },
+      "60": {
+        "met_boat_s": 2400,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8859247861569133,
+        "energy_kj": 361.899
+      },
+      "120": {
+        "met_boat_s": 3840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8384770345313768,
+        "energy_kj": 717.9875
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6743958128233863,
+        "energy_kj": 182.094
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6567906466859553,
+        "energy_kj": 364.443
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6684735196288725,
+        "energy_kj": 720.6275
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6647673929789587,
+        "energy_kj": 181.992
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6474911934665708,
+        "energy_kj": 364.392
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 0,
+        "mean_fill": 0.6669656418627967,
+        "energy_kj": 720.8675
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 600,
+        "lost_boat_s": 0,
+        "mean_fill": 0.7727693339263895,
+        "energy_kj": 181.35
+      },
+      "60": {
+        "met_boat_s": 2400,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8863846669631947,
+        "energy_kj": 361.95
+      },
+      "120": {
+        "met_boat_s": 3840,
+        "lost_boat_s": 0,
+        "mean_fill": 0.8386979373810269,
+        "energy_kj": 718.0295
+      }
+    }
+  ],
+  "actual": [
+    {
+      "met_boat_s": 5700,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.995,
+      "mean_fill": 0.808249885971558
+    },
+    {
+      "met_boat_s": 8220,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1398.387,
+      "mean_fill": 0.8510822972019444
+    },
+    {
+      "met_boat_s": 8280,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1398.951,
+      "mean_fill": 0.8486823838881409
+    },
+    {
+      "met_boat_s": 12120,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.605,
+      "mean_fill": 0.9452467484745678
+    },
+    {
+      "met_boat_s": 6420,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1398.756,
+      "mean_fill": 0.8192732713286361
+    },
+    {
+      "met_boat_s": 8220,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1398.903,
+      "mean_fill": 0.8564692033530806
+    },
+    {
+      "met_boat_s": 12060,
+      "lost_boat_s": 0,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1396.047,
+      "mean_fill": 0.9438791827575356
+    }
+  ],
+  "generation_s": 6.206867348002561,
+  "search_s": 21.87162913300199
+}

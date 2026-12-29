@@ -1,0 +1,14 @@
+{
+  "tag": {
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "version": 1
+  },
+  "attempts": 2,
+  "met_boat_s": 1865,
+  "lost_boat_s": 1945,
+  "blackout_s": 130,
+  "first_blackout_slot": 31,
+  "energy_kj": 1400.202,
+  "mean_fill": 0.641568898649281
+}

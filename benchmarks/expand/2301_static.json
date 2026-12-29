@@ -1,0 +1,185 @@
+{
+  "tag": {
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "version": 1
+  },
+  "seed": 2301,
+  "mode": "static",
+  "slot": 31,
+  "initial": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.8414892857142857,
+    0.375
+  ],
+  "source": {
+    "xyz": [
+      12000.0,
+      -1000.0,
+      3
+    ],
+    "power_w": 0.008339857057760861
+  },
+  "names": [
+    "local",
+    "relay_3_3_4",
+    "relay_6_10_4",
+    "relay_2_1_12",
+    "relay_5_1_14"
+  ],
+  "topology": [
+    "relay_3_3_4",
+    "relay_6_10_4",
+    "relay_2_1_12",
+    "relay_5_1_14"
+  ],
+  "forecast": [
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 1800,
+        "mean_fill": 0.0,
+        "energy_kj": 180.375
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 3600,
+        "mean_fill": 0.0,
+        "energy_kj": 360.75
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 7200,
+        "mean_fill": 0.0,
+        "energy_kj": 721.475
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.533908335796562,
+        "energy_kj": 181.44
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.5878022239855779,
+        "energy_kj": 362.04
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.6147491680800858,
+        "energy_kj": 723.215
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.6417673625244118,
+        "energy_kj": 181.032
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.7171069762759757,
+        "energy_kj": 361.632
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.7408808292152244,
+        "energy_kj": 723.047
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 780,
+        "mean_fill": 0.4071544750602651,
+        "energy_kj": 181.524
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 780,
+        "mean_fill": 0.568063761691949,
+        "energy_kj": 362.124
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 780,
+        "mean_fill": 0.6405286634825481,
+        "energy_kj": 723.359
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 900,
+        "mean_fill": 0.3687060613598266,
+        "energy_kj": 181.752
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 900,
+        "mean_fill": 0.5790160782410407,
+        "energy_kj": 362.475
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 1560,
+        "mean_fill": 0.6105971541807815,
+        "energy_kj": 723.637
+      }
+    }
+  ],
+  "actual": [
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 12600,
+      "blackout_s": 1050,
+      "first_blackout_slot": 31,
+      "energy_kj": 1390.213,
+      "mean_fill": 0.125
+    },
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 6305,
+      "blackout_s": 525,
+      "first_blackout_slot": 31,
+      "energy_kj": 1396.2325,
+      "mean_fill": 0.40562255156546334
+    },
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 6310,
+      "blackout_s": 525,
+      "first_blackout_slot": 31,
+      "energy_kj": 1395.0145,
+      "mean_fill": 0.4131091750348095
+    },
+    {
+      "met_boat_s": 1955,
+      "lost_boat_s": 7135,
+      "blackout_s": 565,
+      "first_blackout_slot": 31,
+      "energy_kj": 1395.4635,
+      "mean_fill": 0.383819170553685
+    },
+    {
+      "met_boat_s": 1835,
+      "lost_boat_s": 7490,
+      "blackout_s": 580,
+      "first_blackout_slot": 31,
+      "energy_kj": 1396.62,
+      "mean_fill": 0.3759355588067621
+    }
+  ],
+  "generation_s": 0.7640048749999551,
+  "search_s": 7.3189261950028595
+}

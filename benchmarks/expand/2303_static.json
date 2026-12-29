@@ -1,0 +1,185 @@
+{
+  "tag": {
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "version": 1
+  },
+  "seed": 2303,
+  "mode": "static",
+  "slot": 31,
+  "initial": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.8419946428571429,
+    0.375
+  ],
+  "source": {
+    "xyz": [
+      12000.0,
+      -1000.0,
+      3
+    ],
+    "power_w": 0.008339857057760861
+  },
+  "names": [
+    "local",
+    "relay_3_3_2",
+    "relay_6_4_4",
+    "relay_2_1_11",
+    "relay_5_1_12"
+  ],
+  "topology": [
+    "relay_3_3_2",
+    "relay_6_4_4",
+    "relay_2_1_11",
+    "relay_5_1_12"
+  ],
+  "forecast": [
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 1800,
+        "mean_fill": 0.0,
+        "energy_kj": 180.375
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 3600,
+        "mean_fill": 0.0,
+        "energy_kj": 360.75
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 7200,
+        "mean_fill": 0.0,
+        "energy_kj": 721.475
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 180,
+        "mean_fill": 0.5672840063932835,
+        "energy_kj": 180.939
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 180,
+        "mean_fill": 0.5992090743730608,
+        "energy_kj": 361.539
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 180,
+        "mean_fill": 0.6151716083629494,
+        "energy_kj": 722.714
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.6012038189476551,
+        "energy_kj": 180.942
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.6655246986109364,
+        "energy_kj": 361.578
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 300,
+        "mean_fill": 0.6889727085557322,
+        "energy_kj": 722.894
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 720,
+        "mean_fill": 0.4245528322383717,
+        "energy_kj": 181.3095
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 720,
+        "mean_fill": 0.5789695687459055,
+        "energy_kj": 361.9095
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 720,
+        "mean_fill": 0.6477836469225305,
+        "energy_kj": 723.1445
+      }
+    },
+    {
+      "30": {
+        "met_boat_s": 0,
+        "lost_boat_s": 780,
+        "mean_fill": 0.4340964629208005,
+        "energy_kj": 181.362
+      },
+      "60": {
+        "met_boat_s": 0,
+        "lost_boat_s": 780,
+        "mean_fill": 0.6095130895380504,
+        "energy_kj": 361.998
+      },
+      "120": {
+        "met_boat_s": 0,
+        "lost_boat_s": 780,
+        "mean_fill": 0.6834614904051021,
+        "energy_kj": 723.263
+      }
+    }
+  ],
+  "actual": [
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 12600,
+      "blackout_s": 1050,
+      "first_blackout_slot": 31,
+      "energy_kj": 1389.284,
+      "mean_fill": 0.125
+    },
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 6480,
+      "blackout_s": 540,
+      "first_blackout_slot": 31,
+      "energy_kj": 1393.814,
+      "mean_fill": 0.39313992028442235
+    },
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 6660,
+      "blackout_s": 555,
+      "first_blackout_slot": 31,
+      "energy_kj": 1393.8175,
+      "mean_fill": 0.39552222515796004
+    },
+    {
+      "met_boat_s": 1800,
+      "lost_boat_s": 7090,
+      "blackout_s": 585,
+      "first_blackout_slot": 31,
+      "energy_kj": 1394.2945,
+      "mean_fill": 0.3762190726772935
+    },
+    {
+      "met_boat_s": 2690,
+      "lost_boat_s": 7225,
+      "blackout_s": 595,
+      "first_blackout_slot": 31,
+      "energy_kj": 1394.5615,
+      "mean_fill": 0.39583532077404204
+    }
+  ],
+  "generation_s": 1.1581599439996353,
+  "search_s": 13.79771591899771
+}
