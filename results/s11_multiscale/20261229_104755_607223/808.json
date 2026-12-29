@@ -1,0 +1,2055 @@
+{
+  "trials": [
+    {
+      "delay": 3,
+      "path": [],
+      "seconds": 1.7808176999969874,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3600,
+            "met": 0,
+            "energy": 360662.5
+          },
+          {
+            "steps": 120,
+            "lost": 7200,
+            "met": 0,
+            "energy": 691062.5
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3540,
+            "met": 60,
+            "energy": 360662.5
+          },
+          {
+            "steps": 120,
+            "lost": 3540,
+            "met": 3660,
+            "energy": 692112.5
+          }
+        ]
+      }
+    },
+    {
+      "delay": 3,
+      "path": [
+        [
+          4,
+          2,
+          10
+        ],
+        [
+          7,
+          8,
+          10
+        ]
+      ],
+      "seconds": 2.258041900000535,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364424.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 696174.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364424.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 696279.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 3,
+      "path": [
+        [
+          4,
+          2,
+          12
+        ],
+        [
+          7,
+          8,
+          12
+        ]
+      ],
+      "seconds": 1.6417364999942947,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364577.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 696054.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364577.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 696372.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 3,
+      "path": [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      "seconds": 1.795404899996356,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364073.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 695523.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364073.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 696006.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [],
+      "seconds": 1.2885096999962116,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3600,
+            "met": 0,
+            "energy": 360612.5
+          },
+          {
+            "steps": 120,
+            "lost": 7200,
+            "met": 0,
+            "energy": 688012.5
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3540,
+            "met": 60,
+            "energy": 360612.5
+          },
+          {
+            "steps": 120,
+            "lost": 3540,
+            "met": 3660,
+            "energy": 689062.5
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [
+        [
+          4,
+          2,
+          10
+        ],
+        [
+          7,
+          8,
+          10
+        ]
+      ],
+      "seconds": 1.2079337000031956,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364414.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 693164.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364414.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 693269.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [
+        [
+          4,
+          2,
+          12
+        ],
+        [
+          7,
+          8,
+          12
+        ]
+      ],
+      "seconds": 1.7102134999877308,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364567.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 693044.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364567.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 693362.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      "seconds": 1.9021735999995144,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364063.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 692513.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364063.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 692996.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 4,
+      "path": [],
+      "seconds": 1.7088636000116821,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3600,
+            "met": 0,
+            "energy": 360650.0
+          },
+          {
+            "steps": 120,
+            "lost": 7200,
+            "met": 0,
+            "energy": 690300.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3540,
+            "met": 60,
+            "energy": 360650.0
+          },
+          {
+            "steps": 120,
+            "lost": 3540,
+            "met": 3660,
+            "energy": 691350.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 4,
+      "path": [
+        [
+          1,
+          9,
+          10
+        ],
+        [
+          2,
+          9,
+          10
+        ],
+        [
+          3,
+          9,
+          10
+        ],
+        [
+          4,
+          9,
+          10
+        ]
+      ],
+      "seconds": 1.114124500003527,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60215.0
+          },
+          {
+            "steps": 60,
+            "lost": 3600,
+            "met": 0,
+            "energy": 361010.0
+          },
+          {
+            "steps": 120,
+            "lost": 7200,
+            "met": 0,
+            "energy": 690570.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60215.0
+          },
+          {
+            "steps": 60,
+            "lost": 3540,
+            "met": 0,
+            "energy": 361010.0
+          },
+          {
+            "steps": 120,
+            "lost": 3540,
+            "met": 960,
+            "energy": 692166.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 4,
+      "path": [
+        [
+          3,
+          5,
+          8
+        ],
+        [
+          2,
+          1,
+          8
+        ],
+        [
+          1,
+          9,
+          8
+        ],
+        [
+          4,
+          9,
+          8
+        ],
+        [
+          3,
+          9,
+          8
+        ],
+        [
+          2,
+          9,
+          8
+        ]
+      ],
+      "seconds": 1.3585680999967735,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 420,
+            "met": 0,
+            "energy": 60740.0
+          },
+          {
+            "steps": 60,
+            "lost": 3120,
+            "met": 0,
+            "energy": 361727.0
+          },
+          {
+            "steps": 120,
+            "lost": 6720,
+            "met": 0,
+            "energy": 691305.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 420,
+            "met": 0,
+            "energy": 60740.0
+          },
+          {
+            "steps": 60,
+            "lost": 3060,
+            "met": 0,
+            "energy": 361727.0
+          },
+          {
+            "steps": 120,
+            "lost": 3060,
+            "met": 495,
+            "energy": 692673.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 4,
+      "path": [
+        [
+          1,
+          9,
+          12
+        ],
+        [
+          2,
+          9,
+          12
+        ],
+        [
+          3,
+          9,
+          12
+        ],
+        [
+          4,
+          9,
+          6
+        ],
+        [
+          7,
+          9,
+          6
+        ]
+      ],
+      "seconds": 1.4309881000081077,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60215.0
+          },
+          {
+            "steps": 60,
+            "lost": 3600,
+            "met": 0,
+            "energy": 361082.0
+          },
+          {
+            "steps": 120,
+            "lost": 7200,
+            "met": 0,
+            "energy": 690624.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60215.0
+          },
+          {
+            "steps": 60,
+            "lost": 3540,
+            "met": 0,
+            "energy": 361082.0
+          },
+          {
+            "steps": 120,
+            "lost": 3540,
+            "met": 555,
+            "energy": 692097.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 4,
+      "path": [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      "seconds": 1.9625549000047613,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 364070.5
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 694770.5
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 60,
+            "energy": 364070.5
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3660,
+            "energy": 695253.5
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      "seconds": 2.052916800006642,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363094.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 691544.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363094.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3600,
+            "energy": 691916.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [
+        [
+          4,
+          2,
+          12
+        ],
+        [
+          7,
+          3,
+          4
+        ]
+      ],
+      "seconds": 2.4530612000089604,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363601.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 692051.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363601.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3600,
+            "energy": 692432.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 7,
+      "path": [
+        [
+          4,
+          2,
+          10
+        ],
+        [
+          4,
+          9,
+          2
+        ],
+        [
+          7,
+          3,
+          3
+        ]
+      ],
+      "seconds": 2.8199677000084193,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363955.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 692861.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363955.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3600,
+            "energy": 692492.0
+          }
+        ]
+      }
+    },
+    {
+      "delay": 15,
+      "path": [],
+      "seconds": 1.611508899994078,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3600,
+            "met": 0,
+            "energy": 360512.5
+          },
+          {
+            "steps": 120,
+            "lost": 7200,
+            "met": 0,
+            "energy": 681912.5
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 600,
+            "met": 0,
+            "energy": 60125.0
+          },
+          {
+            "steps": 60,
+            "lost": 3540,
+            "met": 60,
+            "energy": 360512.5
+          },
+          {
+            "steps": 120,
+            "lost": 3540,
+            "met": 3660,
+            "energy": 682962.5
+          }
+        ]
+      }
+    },
+    {
+      "delay": 15,
+      "path": [
+        [
+          4,
+          9,
+          13
+        ],
+        [
+          4,
+          4,
+          10
+        ],
+        [
+          7,
+          9,
+          16
+        ]
+      ],
+      "seconds": 0.2412252000067383,
+      "stop": "illegal_move"
+    },
+    {
+      "delay": 15,
+      "path": [
+        [
+          7,
+          9,
+          16
+        ],
+        [
+          4,
+          9,
+          13
+        ],
+        [
+          7,
+          4,
+          10
+        ]
+      ],
+      "seconds": 0.3057946999906562,
+      "stop": "illegal_move"
+    },
+    {
+      "delay": 15,
+      "path": [
+        [
+          4,
+          9,
+          13
+        ],
+        [
+          7,
+          9,
+          16
+        ],
+        [
+          4,
+          4,
+          8
+        ],
+        [
+          7,
+          4,
+          8
+        ]
+      ],
+      "seconds": 0.2586360999994213,
+      "stop": "illegal_move"
+    },
+    {
+      "delay": 15,
+      "path": [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      "seconds": 1.6745534000074258,
+      "stop": "complete",
+      "scenarios": {
+        "hold": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363074.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 0,
+            "energy": 685524.0
+          }
+        ],
+        "calm": [
+          {
+            "steps": 10,
+            "lost": 360,
+            "met": 0,
+            "energy": 60747.5
+          },
+          {
+            "steps": 60,
+            "lost": 360,
+            "met": 0,
+            "energy": 363074.0
+          },
+          {
+            "steps": 120,
+            "lost": 360,
+            "met": 3600,
+            "energy": 685896.0
+          }
+        ]
+      }
+    }
+  ],
+  "decisions": [
+    [
+      "low",
+      "hold",
+      [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      3,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 2232,
+        "total_tokens": 4289,
+        "reasoning_tokens": 2185,
+        "seconds": 13.764999999999418
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            7,
+            8,
+            10
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            8,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            8
+          ],
+          [
+            7,
+            8,
+            8
+          ]
+        ]
+      ]
+    ],
+    [
+      "low",
+      "multi",
+      [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      3,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 2232,
+        "total_tokens": 4289,
+        "reasoning_tokens": 2185,
+        "seconds": 13.764999999999418
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            7,
+            8,
+            10
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            8,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            8
+          ],
+          [
+            7,
+            8,
+            8
+          ]
+        ]
+      ]
+    ],
+    [
+      "low",
+      "matched",
+      [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      7,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 2232,
+        "total_tokens": 4289,
+        "reasoning_tokens": 2185,
+        "seconds": 13.764999999999418
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            7,
+            8,
+            10
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            8,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            8
+          ],
+          [
+            7,
+            8,
+            8
+          ]
+        ]
+      ]
+    ],
+    [
+      "low",
+      "replace",
+      [
+        [
+          3,
+          5,
+          8
+        ],
+        [
+          2,
+          1,
+          8
+        ],
+        [
+          1,
+          9,
+          8
+        ],
+        [
+          4,
+          9,
+          8
+        ],
+        [
+          3,
+          9,
+          8
+        ],
+        [
+          2,
+          9,
+          8
+        ]
+      ],
+      4,
+      {
+        "seconds": 18.95199999999386,
+        "status": "ok",
+        "total_tokens": 7490
+      },
+      2,
+      [
+        [
+          [
+            1,
+            9,
+            10
+          ],
+          [
+            2,
+            9,
+            10
+          ],
+          [
+            3,
+            9,
+            10
+          ],
+          [
+            4,
+            9,
+            10
+          ]
+        ],
+        [
+          [
+            3,
+            5,
+            8
+          ],
+          [
+            2,
+            1,
+            8
+          ],
+          [
+            1,
+            9,
+            8
+          ],
+          [
+            4,
+            9,
+            8
+          ],
+          [
+            3,
+            9,
+            8
+          ],
+          [
+            2,
+            9,
+            8
+          ]
+        ],
+        [
+          [
+            1,
+            9,
+            12
+          ],
+          [
+            2,
+            9,
+            12
+          ],
+          [
+            3,
+            9,
+            12
+          ],
+          [
+            4,
+            9,
+            6
+          ],
+          [
+            7,
+            9,
+            6
+          ]
+        ]
+      ]
+    ],
+    [
+      "low",
+      "retain",
+      [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      4,
+      {
+        "seconds": 18.95199999999386,
+        "status": "ok",
+        "total_tokens": 7490
+      },
+      2,
+      [
+        [
+          [
+            4,
+            2,
+            8
+          ],
+          [
+            7,
+            8,
+            8
+          ]
+        ],
+        [
+          [
+            1,
+            9,
+            10
+          ],
+          [
+            2,
+            9,
+            10
+          ],
+          [
+            3,
+            9,
+            10
+          ],
+          [
+            4,
+            9,
+            10
+          ]
+        ],
+        [
+          [
+            3,
+            5,
+            8
+          ],
+          [
+            2,
+            1,
+            8
+          ],
+          [
+            1,
+            9,
+            8
+          ],
+          [
+            4,
+            9,
+            8
+          ],
+          [
+            3,
+            9,
+            8
+          ],
+          [
+            2,
+            9,
+            8
+          ]
+        ]
+      ]
+    ],
+    [
+      "low",
+      "early_stop",
+      [
+        [
+          4,
+          2,
+          8
+        ],
+        [
+          7,
+          8,
+          8
+        ]
+      ],
+      3,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 2232,
+        "total_tokens": 4289,
+        "reasoning_tokens": 2185,
+        "seconds": 13.764999999999418
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            7,
+            8,
+            10
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            8,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            8
+          ],
+          [
+            7,
+            8,
+            8
+          ]
+        ]
+      ]
+    ],
+    [
+      "high",
+      "hold",
+      [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      7,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 6908,
+        "total_tokens": 8965,
+        "reasoning_tokens": 6861,
+        "seconds": 32.89099999999962
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            4,
+            9,
+            2
+          ],
+          [
+            7,
+            3,
+            3
+          ]
+        ]
+      ]
+    ],
+    [
+      "high",
+      "multi",
+      [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      7,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 6908,
+        "total_tokens": 8965,
+        "reasoning_tokens": 6861,
+        "seconds": 32.89099999999962
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            4,
+            9,
+            2
+          ],
+          [
+            7,
+            3,
+            3
+          ]
+        ]
+      ]
+    ],
+    [
+      "high",
+      "matched",
+      [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      7,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 6908,
+        "total_tokens": 8965,
+        "reasoning_tokens": 6861,
+        "seconds": 32.89099999999962
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            4,
+            9,
+            2
+          ],
+          [
+            7,
+            3,
+            3
+          ]
+        ]
+      ]
+    ],
+    [
+      "high",
+      "replace",
+      [],
+      15,
+      {
+        "seconds": 72.48500000000058,
+        "status": "ok",
+        "total_tokens": 19001
+      },
+      2,
+      [
+        [
+          [
+            4,
+            9,
+            13
+          ],
+          [
+            4,
+            4,
+            10
+          ],
+          [
+            7,
+            9,
+            16
+          ]
+        ],
+        [
+          [
+            7,
+            9,
+            16
+          ],
+          [
+            4,
+            9,
+            13
+          ],
+          [
+            7,
+            4,
+            10
+          ]
+        ],
+        [
+          [
+            4,
+            9,
+            13
+          ],
+          [
+            7,
+            9,
+            16
+          ],
+          [
+            4,
+            4,
+            8
+          ],
+          [
+            7,
+            4,
+            8
+          ]
+        ]
+      ]
+    ],
+    [
+      "high",
+      "retain",
+      [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      15,
+      {
+        "seconds": 72.48500000000058,
+        "status": "ok",
+        "total_tokens": 19001
+      },
+      2,
+      [
+        [
+          [
+            4,
+            2,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            9,
+            13
+          ],
+          [
+            4,
+            4,
+            10
+          ],
+          [
+            7,
+            9,
+            16
+          ]
+        ],
+        [
+          [
+            7,
+            9,
+            16
+          ],
+          [
+            4,
+            9,
+            13
+          ],
+          [
+            7,
+            4,
+            10
+          ]
+        ]
+      ]
+    ],
+    [
+      "high",
+      "early_stop",
+      [
+        [
+          4,
+          2,
+          12
+        ]
+      ],
+      7,
+      {
+        "status": "ok",
+        "prompt_tokens": 2057,
+        "completion_tokens": 6908,
+        "total_tokens": 8965,
+        "reasoning_tokens": 6861,
+        "seconds": 32.89099999999962
+      },
+      1,
+      [
+        [
+          [
+            4,
+            2,
+            12
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            12
+          ],
+          [
+            7,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            2,
+            10
+          ],
+          [
+            4,
+            9,
+            2
+          ],
+          [
+            7,
+            3,
+            3
+          ]
+        ]
+      ]
+    ],
+    [
+      "max",
+      "hold",
+      [],
+      8,
+      {
+        "status": "truncated",
+        "prompt_tokens": 2057,
+        "completion_tokens": 8192,
+        "total_tokens": 10249,
+        "reasoning_tokens": 8192,
+        "seconds": 35.65599999999904
+      },
+      1,
+      []
+    ],
+    [
+      "max",
+      "multi",
+      [],
+      8,
+      {
+        "status": "truncated",
+        "prompt_tokens": 2057,
+        "completion_tokens": 8192,
+        "total_tokens": 10249,
+        "reasoning_tokens": 8192,
+        "seconds": 35.65599999999904
+      },
+      1,
+      []
+    ],
+    [
+      "max",
+      "replace",
+      [],
+      8,
+      {
+        "status": "truncated",
+        "prompt_tokens": 2057,
+        "completion_tokens": 8192,
+        "total_tokens": 10249,
+        "reasoning_tokens": 8192,
+        "seconds": 35.65599999999904
+      },
+      1,
+      []
+    ],
+    [
+      "max",
+      "retain",
+      [],
+      8,
+      {
+        "status": "truncated",
+        "prompt_tokens": 2057,
+        "completion_tokens": 8192,
+        "total_tokens": 10249,
+        "reasoning_tokens": 8192,
+        "seconds": 35.65599999999904
+      },
+      1,
+      []
+    ],
+    [
+      "max",
+      "early_stop",
+      [],
+      8,
+      {
+        "status": "truncated",
+        "prompt_tokens": 2057,
+        "completion_tokens": 8192,
+        "total_tokens": 10249,
+        "reasoning_tokens": 8192,
+        "seconds": 35.65599999999904
+      },
+      1,
+      []
+    ]
+  ]
+}
