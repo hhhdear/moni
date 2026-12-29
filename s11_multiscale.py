@@ -304,6 +304,9 @@ def main():
     parser.add_argument("--archive", type=Path, default=Path("results"))
     parser.add_argument("--out", type=Path, default=Path("results/s11_multiscale"))
     parser.add_argument("--seeds", nargs="+", type=int)
+    parser.add_argument(
+        "--batch", type=Path, help="Single live s11_llm_paths output directory"
+    )
     a = parser.parse_args()
     torch.set_num_threads(1)
     c = sim.config()
@@ -316,11 +319,17 @@ def main():
         parser.error("需要种子11、8回合的 CFPPO")
     agent.action_mode = "argmax"
     cases = {}
-    for name in ROOTS:
-        root = a.archive / name
+    sources = (
+        {a.batch.name: a.batch}
+        if a.batch
+        else {name: a.archive / name for name in ROOTS}
+    )
+    for root in sources.values():
         settings = read(root / "settings.json")
         if settings["configuration"] != c or not settings["live"]:
             parser.error(f"档案配置不一致 {root}")
+        if not {"low", "high"} <= set(settings["levels"]):
+            parser.error("配对延迟对照需要 low 和 high")
         for seed in settings["seeds"]:
             cases[seed] = (root, settings)
     seeds = a.seeds or list(cases)
@@ -340,9 +349,12 @@ def main():
             "horizons": HORIZONS,
             "script_sha": sim.sha(Path(__file__)),
             "archive_weights": {
-                n: read(a.archive / n / "settings.json")["model_sha"] for n in ROOTS
+                n: read(root / "settings.json")["model_sha"]
+                for n, root in sources.items()
             },
-            "archives": {n: sim.sha(a.archive / n / "settings.json") for n in ROOTS},
+            "archives": {
+                n: sim.sha(root / "settings.json") for n, root in sources.items()
+            },
         },
     )
     with (dest / "summary.csv").open("x", encoding="utf-8-sig", newline="") as f:
