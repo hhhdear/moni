@@ -1,0 +1,35 @@
+{
+  "request_sha": "ab851a921c6ee708e176a0972d28e5ce9754b441c8328a8ebb8d6d3d94cac7bd",
+  "start": "2026-12-29T12:29:03+08:00",
+  "meta": {
+    "status": "ok",
+    "prompt_tokens": 2083,
+    "completion_tokens": 739,
+    "total_tokens": 2822,
+    "reasoning_tokens": 710,
+    "seconds": 4.26600000000326
+  },
+  "paths": [
+    [
+      [
+        2,
+        2,
+        40
+      ]
+    ],
+    [
+      [
+        6,
+        1,
+        45
+      ]
+    ],
+    [
+      [
+        7,
+        9,
+        10
+      ]
+    ]
+  ]
+}

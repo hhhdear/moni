@@ -1,0 +1,13 @@
+{
+  "request_sha": "516cbf98f2523edbc5d44477ca1f15ae39bf0577f0e309a4ad63cb41c522c781",
+  "start": "2026-12-29T12:45:05+08:00",
+  "meta": {
+    "status": "truncated",
+    "prompt_tokens": 2070,
+    "completion_tokens": 8192,
+    "total_tokens": 10262,
+    "reasoning_tokens": 8192,
+    "seconds": 45.046999999991385
+  },
+  "paths": []
+}
