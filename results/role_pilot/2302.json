@@ -1,0 +1,30 @@
+{
+  "sha": "0d9c2f3f4149ed375980f3bd86ecc8beb852b03a925fb04e31113e4e7cd5585a",
+  "body": {
+    "model": "GLM-5.3-Flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "Select the first relay UAV for a simulated maritime network blackout, assuming repeated local recovery later. Minimize lost boat seconds first, then improve demand satisfaction and conserve energy. The cochannel source may remain still or move. Predictions freeze external conditions and list [lost boat seconds, demand fill, energy kJ] for 150, 300 and 600 seconds. Movement codes 1..8 represent horizontal moves, 9 up, 10 down. Reply only with JSON {\"plans\":[uav_id]} using one integer from the options."
+      },
+      {
+        "role": "user",
+        "content": "[{\"movement\": 3, \"predicted\": [[180, 0.5765, 180.82], [180, 0.6091, 361.42], [180, 0.6254, 722.59]], \"slots\": 2, \"uav\": 3}, {\"movement\": 4, \"predicted\": [[300, 0.6141, 181.17], [300, 0.6794, 361.81], [300, 0.7013, 723.08]], \"slots\": 4, \"uav\": 6}, {\"movement\": 1, \"predicted\": [[720, 0.4312, 181.19], [720, 0.5827, 361.79], [720, 0.65, 723.09]], \"slots\": 11, \"uav\": 2}, {\"movement\": 1, \"predicted\": [[780, 0.4387, 181.3], [780, 0.6118, 361.94], [780, 0.6846, 723.19]], \"slots\": 12, \"uav\": 5}]"
+      }
+    ]
+  },
+  "choice": [
+    6
+  ],
+  "meta": {
+    "status": "ok",
+    "prompt_tokens": 400,
+    "completion_tokens": 20,
+    "total_tokens": 420,
+    "reasoning_tokens": 13,
+    "seconds": 0.5460000000020955
+  }
+}

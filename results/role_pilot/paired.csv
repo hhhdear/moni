@@ -1,0 +1,7 @@
+﻿seed,mode,status,seconds,on_time,uav,changed,delta_met,delta_lost
+2301,static,ok,0.5629999999946449,True,6,True,1970,-170
+2301,moving,ok,0.5629999999946449,True,6,True,-60,-240
+2302,static,ok,0.5460000000020955,True,6,True,0,-130
+2302,moving,ok,0.5460000000020955,True,6,True,45,1995
+2303,static,ok,0.46799999999348074,True,6,True,-305,65
+2303,moving,ok,0.46799999999348074,True,6,True,-2025,405
