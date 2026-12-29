@@ -1,0 +1,14 @@
+{
+  "selector": {
+    "feature": "min_life",
+    "threshold": 67.5,
+    "left": "low",
+    "right": "high"
+  },
+  "hybrid": {
+    "feature": "blackout",
+    "threshold": 0.5,
+    "left": "high",
+    "right": "physical"
+  }
+}
