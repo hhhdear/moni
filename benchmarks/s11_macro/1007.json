@@ -1,0 +1,65 @@
+{
+  "tag": {
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "version": 1
+  },
+  "seed": 1007,
+  "event": "blackout",
+  "slot": 61,
+  "initial": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.7338357142857144,
+    0.125
+  ],
+  "arrival": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.7266779761904762,
+    0.125
+  ],
+  "physical": 1,
+  "names": [
+    "local",
+    "reconnect"
+  ],
+  "forecast": [
+    {
+      "met_boat_s": 0,
+      "lost_boat_s": 3600,
+      "mean_fill": 0.0,
+      "energy_kj": 360.75
+    },
+    {
+      "met_boat_s": 0,
+      "lost_boat_s": 240,
+      "mean_fill": 0.619329724773048,
+      "energy_kj": 363.6645
+    }
+  ],
+  "actual": [
+    {
+      "met_boat_s": 6525,
+      "lost_boat_s": 7875,
+      "blackout_s": 640,
+      "first_blackout_slot": 61,
+      "energy_kj": 1392.612,
+      "mean_fill": 0.453125
+    },
+    {
+      "met_boat_s": 6660,
+      "lost_boat_s": 300,
+      "blackout_s": 25,
+      "first_blackout_slot": 61,
+      "energy_kj": 1398.9645,
+      "mean_fill": 0.8033592782054043
+    }
+  ],
+  "search_seconds": 1.0537751279989607,
+  "total_seconds": 5.000433376999354
+}

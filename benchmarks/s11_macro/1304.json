@@ -1,0 +1,95 @@
+{
+  "tag": {
+    "config": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+    "model": "f2518a4fc6cb457b5703f76b656dde307ecfe7709633a92bdcb048c3cecb29a3",
+    "version": 1
+  },
+  "seed": 1304,
+  "event": "overload",
+  "slot": 83,
+  "initial": [
+    1.0,
+    0.0,
+    0.6508317710144073,
+    1.0,
+    0.6558345238095238,
+    0.125
+  ],
+  "arrival": [
+    1.0,
+    0.0,
+    0.6508317710144073,
+    1.0,
+    0.6485964285714285,
+    0.125
+  ],
+  "physical": 0,
+  "names": [
+    "local",
+    "path_1",
+    "path_2",
+    "path_3"
+  ],
+  "forecast": [
+    {
+      "met_boat_s": 0,
+      "lost_boat_s": 0,
+      "mean_fill": 0.6562239575179272,
+      "energy_kj": 363.979
+    },
+    {
+      "met_boat_s": 0,
+      "lost_boat_s": 180,
+      "mean_fill": 0.6682425994236436,
+      "energy_kj": 364.505
+    },
+    {
+      "met_boat_s": 0,
+      "lost_boat_s": 180,
+      "mean_fill": 0.6682425994236436,
+      "energy_kj": 364.505
+    },
+    {
+      "met_boat_s": 0,
+      "lost_boat_s": 180,
+      "mean_fill": 0.6682425994236436,
+      "energy_kj": 364.454
+    }
+  ],
+  "actual": [
+    {
+      "met_boat_s": 7895,
+      "lost_boat_s": 25,
+      "blackout_s": 0,
+      "first_blackout_slot": null,
+      "energy_kj": 1395.8645,
+      "mean_fill": 0.8480335141892662
+    },
+    {
+      "met_boat_s": 7800,
+      "lost_boat_s": 3080,
+      "blackout_s": 250,
+      "first_blackout_slot": 141,
+      "energy_kj": 1395.724,
+      "mean_fill": 0.7148377356376153
+    },
+    {
+      "met_boat_s": 7700,
+      "lost_boat_s": 3065,
+      "blackout_s": 250,
+      "first_blackout_slot": 141,
+      "energy_kj": 1395.544,
+      "mean_fill": 0.7122879699985141
+    },
+    {
+      "met_boat_s": 7760,
+      "lost_boat_s": 3115,
+      "blackout_s": 250,
+      "first_blackout_slot": 141,
+      "energy_kj": 1395.733,
+      "mean_fill": 0.7120599578598376
+    }
+  ],
+  "search_seconds": 3.5808007209998323,
+  "total_seconds": 8.404315046998818
+}
