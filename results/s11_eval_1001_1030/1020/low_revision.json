@@ -1,0 +1,62 @@
+{
+  "body": {
+    "model": "GLM-5.3-Flash",
+    "reasoning_effort": "low",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Plan maritime UAV relay maneuvers in simulation.\nReturn only JSON {\"plans\":[[[uav_id,action_id,repeat],...],...]}.\nGive 1-3 distinct paths. Each segment moves ONE live UAV for repeat consecutive slots,\nall others hover. Positive integers only, UAV IDs start at 1, action IDs 1..10 index\naction_dxyz (0 is hover, excluded). Total repeats per path <=60. Local policy resumes\nafter each path. Margin >=0 means usable link. Hops 0 is disconnected. Sea reflection\nmakes altitude important. Prioritize minimizing disconnected boat-seconds, then maximize\nboats meeting demand over 60 slots. Reconnect broken chains or relieve a shared bottleneck.\nProtect handovers before battery expiry. No explanations."
+      },
+      {
+        "role": "user",
+        "content": "{\"uav_xyz\": [[4000.0, 0.0, 120.0], [8000.0, 0.0, 120.0], [12000.0, 0.0, 120.0], [16070.71, 70.71, 120.0], [8000.0, -2000.0, 120.0], [12000.0, -2000.0, 120.0], [16482.84, -1858.58, 135.0], [16912.13, 2070.71, 150.0]], \"usv_xyz\": [[16330.28, -1967.21, 3.0], [16335.51, -1276.35, 3.0], [16995.79, -2032.68, 3.0], [17081.11, -1289.96, 3.0], [17649.76, -1950.28, 3.0], [17311.44, -1095.42, 3.0], [16546.4, 1342.9, 3.0], [16592.28, 2197.93, 3.0], [16895.82, 1173.23, 3.0], [16941.08, 2223.65, 3.0], [17370.82, 1294.32, 3.0], [17591.22, 2229.22, 3.0]], \"ship_xyz\": [[0, 0, 15]], \"bounds\": [[0, -6000, 60], [24000, 6000, 300]], \"safe_m\": 80, \"alive\": [true, true, true, true, true, true, true, true], \"remaining_slots\": [53.5, 165.2, 165.2, 165.1, 165.2, 165.2, 163.2, 163.9], \"hops_to_ship\": [1, 2, 3, 4, 3, 4, 5, 5], \"ship_margin_db\": [[0.64], [-1.49], [-3.98], [-10.04], [-1.23], [-4.41], [-21.96], [-15.24]], \"air_margin_db\": [[-135.0, 0.92, -5.64, -12.19, -0.02, -7.33, -5.8, -14.37], [0.92, -135.0, 0.92, -3.7, 6.93, -0.02, -6.94, -4.67], [-5.64, 0.92, -135.0, 0.77, -0.02, 6.93, -0.72, -1.67], [-12.19, -3.7, 0.77, -135.0, -4.43, -0.19, 7.05, 6.22], [-0.02, 6.93, -0.02, -4.43, -135.0, 0.92, -4.2, -5.17], [-7.33, -0.02, 6.93, -0.19, 0.92, -135.0, -0.09, -3.33], [-5.8, -6.94, -0.72, 7.05, -4.2, -0.09, -135.0, 1.01], [-14.37, -4.67, -1.67, 6.22, -5.17, -3.33, 1.01, -135.0]], \"boat_to_uav_margin_db\": [[-9.13, -7.71, -5.75, 2.63, -7.84, -3.57, 24.74, -3.9], [-9.07, -7.78, -4.43, 6.76, -7.82, -3.85, 15.51, -2.23], [-9.63, -7.57, -10.18, 1.56, -7.59, -7.32, 16.5, -3.91], [-9.62, -7.57, -9.09, 4.59, -7.57, -8.28, 12.3, -2.11], [-10.12, -7.66, -12.67, 0.42, -7.61, -11.77, 8.65, -3.9], [-9.79, -7.57, -10.39, 4.54, -7.57, -10.14, 9.05, -1.46], [-9.23, -7.67, -5.66, 6.87, -7.57, -11.73, -1.91, 12.61], [-9.35, -7.61, -7.99, 2.01, -7.6, -12.4, -3.07, 20.4], [-9.48, -7.59, -7.59, 6.73, -7.58, -12.47, -1.33, 11.61], [-9.61, -7.57, -10.35, 1.46, -7.67, -11.58, -3.09, 25.33], [-9.85, -7.58, -11.05, 4.06, -7.68, -12.2, -2.18, 11.56], [-10.11, -7.66, -12.68, 0.07, -7.89, -9.95, -3.17, 14.16]], \"legal_actions\": [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], \"wave_m\": 0.6, \"demand_mbps\": 6.702762714800834, \"received_mbps\": [4.362, 4.362, 4.362, 4.362, 4.362, 4.362, 4.362, 4.362, 4.362, 4.362, 4.362, 4.362], \"action_dxyz\": [[0.0, 0.0, 0.0], [100.0, 0.0, 0.0], [-100.0, 0.0, 0.0], [0.0, 100.0, 0.0], [0.0, -100.0, 0.0], [70.711, 70.711, 0.0], [70.711, -70.711, 0.0], [-70.711, 70.711, 0.0], [-70.711, -70.711, 0.0], [0.0, 0.0, 15.0], [0.0, 0.0, -15.0]], \"dt_s\": 5}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"plans\": [[[2, 2, 10]], [[7, 1, 5]], [[8, 4, 5]]]}"
+      },
+      {
+        "role": "user",
+        "content": "Frozen physical trials from initial observation. Empty path is local. Fix failures or improve the best. Return same JSON schema. [{\"path\": [], \"stop\": \"complete\", \"steps\": 0, \"lost_boat_s\": 0, \"met_boat_s\": 0, \"energy_j\": 363951.0, \"first_full_step\": 1, \"final_gateways\": 1}, {\"path\": [[2, 2, 10]], \"stop\": \"complete\", \"steps\": 10, \"lost_boat_s\": 0, \"met_boat_s\": 0, \"energy_j\": 363951.0, \"first_full_step\": 1, \"final_gateways\": 1}, {\"path\": [[7, 1, 5]], \"stop\": \"complete\", \"steps\": 5, \"lost_boat_s\": 0, \"met_boat_s\": 0, \"energy_j\": 363840.0, \"first_full_step\": 1, \"final_gateways\": 1}, {\"path\": [[8, 4, 5]], \"stop\": \"complete\", \"steps\": 5, \"lost_boat_s\": 0, \"met_boat_s\": 0, \"energy_j\": 364113.0, \"first_full_step\": 1, \"final_gateways\": 1}]"
+      }
+    ],
+    "max_tokens": 8192,
+    "temperature": 0.2
+  },
+  "paths": [
+    [
+      [
+        1,
+        2,
+        10
+      ]
+    ],
+    [
+      [
+        4,
+        9,
+        8
+      ]
+    ],
+    [
+      [
+        1,
+        2,
+        10
+      ],
+      [
+        4,
+        9,
+        8
+      ]
+    ]
+  ],
+  "meta": {
+    "status": "ok",
+    "prompt_tokens": 2401,
+    "completion_tokens": 664,
+    "total_tokens": 3065,
+    "reasoning_tokens": 622,
+    "seconds": 3.4530000000086147
+  }
+}
