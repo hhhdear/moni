@@ -329,6 +329,11 @@ def train(args, c, provider):
                 },
                 file.with_suffix(".tmp"),
             )
+            if i + 1 in getattr(args, "snapshots", ()):
+                import shutil
+                snapshot = out / f"ep{i + 1}.pt"
+                shutil.copyfile(file.with_suffix(".tmp"), snapshot.with_suffix(".part"))
+                snapshot.with_suffix(".part").replace(snapshot)
             file.with_suffix(".tmp").replace(file)
         if update:
             progress.advance(
@@ -515,6 +520,7 @@ def parser():
         if command == "train":
             sub.add_argument("kind", choices=(*LOW, "selector"))
             sub.add_argument("--episodes", type=int, required=True)
+            sub.add_argument("--snapshots", type=int, nargs="+", default=argparse.SUPPRESS)
             sub.add_argument("--low", type=Path)
             sub.add_argument(
                 "--action-mode",
