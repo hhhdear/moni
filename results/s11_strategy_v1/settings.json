@@ -1,0 +1,25 @@
+{
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1007
+  ],
+  "ttl": 600,
+  "delay": 30,
+  "rank": 4,
+  "model": "GLM-5.3-Flash",
+  "max_tokens": 8192,
+  "timeout": 120,
+  "adaptive_only": false,
+  "train": [
+    1201,
+    1202,
+    1203
+  ],
+  "model_sha": "5647215cdb5380ad8782e8b999948b7bfb8afaa4d495420e6cd601b14d9000c1",
+  "config_sha": "6914b99bc38bc0464e5d1735d265079458f781624683315f6cdd81f4df325698",
+  "version": 1
+}
