@@ -1,0 +1,11 @@
+{
+  "completed_episodes": 48,
+  "total_episodes": 48,
+  "paired": 6,
+  "complete": true,
+  "unique_attempts": 64,
+  "unknown": 0,
+  "unique_ok": 62,
+  "known_tokens": 108040,
+  "known_usage": 64
+}
