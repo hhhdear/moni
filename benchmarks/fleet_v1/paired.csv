@@ -1,0 +1,7 @@
+﻿env,case,family,event_minus_periodic_lost_boat_s,event_minus_periodic_met_pct,event_minus_periodic_energy_kj,event_minus_periodic_decisions,event_minus_periodic_calls,event_minus_periodic_tokens,event_minus_periodic_seconds
+3501,T5,rule,90,-0.2083333333333357,0.5605000000000473,-2,0,0,0
+3501,T6,rule,240,-3.715277777777775,0.26050000000009277,0,0,0,0
+3502,T5,rule,0,0.0,0.0,-3,0,0,0
+3502,T6,rule,0,0.0,0.0,-1,0,0,0
+3503,T5,rule,-2070,6.041666666666664,-1.11200000000008,0,0,0,0
+3503,T6,rule,0,0.0,0.0,-3,0,0,0
