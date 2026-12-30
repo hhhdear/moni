@@ -93,7 +93,7 @@ def score(rows, dt):
     }
 
 
-def roles(w, agent):
+def roles(w, agent, describe=None):
     p = sim.Planner.for_executor(agent, "A6-H1")
     prefix, history, options = simulate(w, p)
     if not options:
@@ -113,6 +113,7 @@ def roles(w, agent):
                 "uav": int(seq[0].argmax()) + 1,
                 "action": int(seq[0].max()),
                 "steps": len(seq),
+                **({"features": describe(w, seq)} if describe else {}),
                 "forecast": {str(h): score(trial[:h], w.c["dt"]) for h in WINDOWS},
             }
         )
