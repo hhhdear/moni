@@ -1,0 +1,1995 @@
+[
+  {
+    "env": 3401,
+    "case": "T2",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 6,
+        "action": 10,
+        "steps": 1,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 0.013930965806861791,
+          "topology": 1.0,
+          "pos": [
+            12414.958352768737,
+            -2511.5781719898914,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.2705
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 361.2705
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 722.5655
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 10,
+        "steps": 1,
+        "features": {
+          "energy": 187305.0,
+          "sinr": 8.992105164135195,
+          "topology": 1.0,
+          "pos": [
+            15692.696798642211,
+            -2502.783273324666,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.2705
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 361.2705
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 722.5655
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 9,
+        "steps": 1,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 21.540250873353084,
+          "topology": 1.0,
+          "pos": [
+            8593.28390505632,
+            -1955.86990879115,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.2705
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 361.2705
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 722.5655
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 1,
+        "steps": 9,
+        "features": {
+          "energy": 187365.0,
+          "sinr": 14.364825319161568,
+          "topology": 1.0,
+          "pos": [
+            7968.946873864092,
+            -529.6779782482878,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.2705
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 361.2705
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 722.5655
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3401,
+    "case": "T3",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 3,
+        "action": 3,
+        "steps": 2,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 15.193081171296875,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 60.437
+          },
+          "60": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 361.437
+          },
+          "120": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 722.612
+          }
+        }
+      },
+      {
+        "uav": 6,
+        "action": 4,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 13.007999477418172,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.482
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.674
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 722.93
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 1,
+        "steps": 11,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 7.173798946589279,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 362.1075
+          },
+          "120": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 723.3425
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 1,
+        "steps": 12,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 0.9838983624062043,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 362.025
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.281
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3401,
+    "case": "T4",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 1,
+        "action": 8,
+        "steps": 11,
+        "features": {
+          "energy": 103425.0,
+          "sinr": 87.44521299716105,
+          "topology": 1.0,
+          "pos": [
+            4000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.4975
+          },
+          "60": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 363.206
+          },
+          "120": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 725.3385
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 2,
+        "steps": 14,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 33.20485704869527,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.505
+          },
+          "60": {
+            "lost_boat_s": 960,
+            "met_boat_s": 0,
+            "energy_kj": 362.621
+          },
+          "120": {
+            "lost_boat_s": 960,
+            "met_boat_s": 0,
+            "energy_kj": 723.796
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 2,
+        "steps": 17,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 32.4999770979964,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.505
+          },
+          "60": {
+            "lost_boat_s": 1140,
+            "met_boat_s": 0,
+            "energy_kj": 362.8685
+          },
+          "120": {
+            "lost_boat_s": 1140,
+            "met_boat_s": 0,
+            "energy_kj": 724.0435
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3401,
+    "case": "T5",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 6,
+        "action": 4,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 13.007999477418172,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.584
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 362.583
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 723.839
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 5,
+        "steps": 6,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 11.075505027215703,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 480,
+            "met_boat_s": 0,
+            "energy_kj": 60.569
+          },
+          "60": {
+            "lost_boat_s": 480,
+            "met_boat_s": 0,
+            "energy_kj": 362.136
+          },
+          "120": {
+            "lost_boat_s": 480,
+            "met_boat_s": 0,
+            "energy_kj": 723.311
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 1,
+        "steps": 12,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 4.586568274146898,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 362.427
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.743
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 1,
+        "steps": 13,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 0.23795437653746665,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 900,
+            "met_boat_s": 0,
+            "energy_kj": 362.4525
+          },
+          "120": {
+            "lost_boat_s": 900,
+            "met_boat_s": 0,
+            "energy_kj": 723.7475
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3401,
+    "case": "T6",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 4,
+        "action": 4,
+        "steps": 2,
+        "features": {
+          "energy": 103416.0,
+          "sinr": 70.07931703450342,
+          "topology": 1.0,
+          "pos": [
+            4614.874320197259,
+            -456.12402241453475,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 60.25
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.995
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 723.458
+          }
+        }
+      },
+      {
+        "uav": 6,
+        "action": 2,
+        "steps": 10,
+        "features": {
+          "energy": 187365.0,
+          "sinr": 6.9082321398890185,
+          "topology": 1.0,
+          "pos": [
+            7939.657551982747,
+            -458.96730012963303,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.505
+          },
+          "60": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 362.2085
+          },
+          "120": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 723.4735
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 2,
+        "steps": 22,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 26.646984707334134,
+          "topology": 1.0,
+          "pos": [
+            8593.28390505632,
+            -1955.86990879115,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.505
+          },
+          "60": {
+            "lost_boat_s": 1440,
+            "met_boat_s": 660,
+            "energy_kj": 362.469
+          },
+          "120": {
+            "lost_boat_s": 1440,
+            "met_boat_s": 3660,
+            "energy_kj": 723.764
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 2,
+        "steps": 49,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 11.319865220106902,
+          "topology": 1.0,
+          "pos": [
+            11735.606321260631,
+            -808.0451761503408,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.505
+          },
+          "60": {
+            "lost_boat_s": 3120,
+            "met_boat_s": 0,
+            "energy_kj": 363.719
+          },
+          "120": {
+            "lost_boat_s": 3120,
+            "met_boat_s": 0,
+            "energy_kj": 725.002
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3402,
+    "case": "T2",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 6,
+        "action": 7,
+        "steps": 1,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 15.917096431087854,
+          "topology": 1.0,
+          "pos": [
+            11753.692363662785,
+            -2404.657018911479,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.79
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.357
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.532
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 10,
+        "steps": 2,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 2.7593408325135083,
+          "topology": 1.0,
+          "pos": [
+            11540.140139198595,
+            -22.88708464275185,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.79
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.357
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.532
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 10,
+        "steps": 3,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 9.816309761266316,
+          "topology": 1.0,
+          "pos": [
+            8230.691402545624,
+            -854.3595432836712,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.79
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.357
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.532
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 2,
+        "steps": 12,
+        "features": {
+          "energy": 187356.0,
+          "sinr": 6.76387641559615,
+          "topology": 1.0,
+          "pos": [
+            15804.724654859205,
+            -1340.860935767545,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.79
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.357
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.532
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3402,
+    "case": "T3",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 3,
+        "action": 3,
+        "steps": 2,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 15.193081171296875,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 60.446
+          },
+          "60": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 361.566
+          },
+          "120": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 722.741
+          }
+        }
+      },
+      {
+        "uav": 6,
+        "action": 4,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 13.007999477418172,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.431
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.863
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 723.179
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 1,
+        "steps": 11,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 7.173798946589279,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 362.2365
+          },
+          "120": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 723.4715
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 1,
+        "steps": 12,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 0.9838983624062043,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 362.085
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.341
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3402,
+    "case": "T4",
+    "slot": 52,
+    "options": [
+      {
+        "uav": 4,
+        "action": 8,
+        "steps": 8,
+        "features": {
+          "energy": 171604.5,
+          "sinr": 1.551429886801399,
+          "topology": 1.0,
+          "pos": [
+            16000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 540,
+            "met_boat_s": 0,
+            "energy_kj": 60.6125
+          },
+          "60": {
+            "lost_boat_s": 540,
+            "met_boat_s": 0,
+            "energy_kj": 363.0855
+          },
+          "120": {
+            "lost_boat_s": 540,
+            "met_boat_s": 0,
+            "energy_kj": 722.598
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 2,
+        "steps": 9,
+        "features": {
+          "energy": 171133.5,
+          "sinr": 8.163892692674116,
+          "topology": 1.0,
+          "pos": [
+            16612.132034355964,
+            -1687.867965644036,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 364.044
+          },
+          "120": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 723.4125
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 1,
+        "steps": 10,
+        "features": {
+          "energy": 171622.5,
+          "sinr": 4.891020012216797,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 720,
+            "met_boat_s": 0,
+            "energy_kj": 363.603
+          },
+          "120": {
+            "lost_boat_s": 720,
+            "met_boat_s": 0,
+            "energy_kj": 723.2955
+          }
+        }
+      },
+      {
+        "uav": 8,
+        "action": 8,
+        "steps": 23,
+        "features": {
+          "energy": 171202.5,
+          "sinr": 0.6501035251792393,
+          "topology": 0.9166666666666666,
+          "pos": [
+            16641.421356237308,
+            1858.5786437626907,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 1385,
+            "met_boat_s": 0,
+            "energy_kj": 364.3035
+          },
+          "120": {
+            "lost_boat_s": 1385,
+            "met_boat_s": 0,
+            "energy_kj": 723.561
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3402,
+    "case": "T5",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 3,
+        "action": 10,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 5.943298686150243,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.251
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.251
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 722.426
+          }
+        }
+      },
+      {
+        "uav": 6,
+        "action": 10,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 4.986183123637047,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.32
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.32
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 722.555
+          }
+        }
+      },
+      {
+        "uav": 4,
+        "action": 2,
+        "steps": 11,
+        "features": {
+          "energy": 187416.0,
+          "sinr": 7.453076736055721,
+          "topology": 1.0,
+          "pos": [
+            16000.0,
+            0.0,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 362.1315
+          },
+          "120": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 723.3665
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 1,
+        "steps": 12,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 4.586568274146898,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 361.875
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.11
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3402,
+    "case": "T6",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 5,
+        "action": 1,
+        "steps": 1,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 14.349233240289873,
+          "topology": 1.0,
+          "pos": [
+            11753.692363662785,
+            -2404.657018911479,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.739
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.822
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.997
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 5,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 27.722804546183564,
+          "topology": 1.0,
+          "pos": [
+            8230.691402545624,
+            -854.3595432836712,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.739
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.822
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.997
+          }
+        }
+      },
+      {
+        "uav": 8,
+        "action": 2,
+        "steps": 9,
+        "features": {
+          "energy": 187245.0,
+          "sinr": 0.5753705321811093,
+          "topology": 1.0,
+          "pos": [
+            15775.435332977859,
+            -1611.5716138861997,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.739
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.822
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.997
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 1,
+        "steps": 11,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 8.983784385661792,
+          "topology": 1.0,
+          "pos": [
+            11540.140139198595,
+            -22.88708464275185,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.739
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.822
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 723.997
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3403,
+    "case": "T2",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 6,
+        "action": 10,
+        "steps": 2,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 5.185665209636548,
+          "topology": 1.0,
+          "pos": [
+            11727.795625568357,
+            -2073.8398143936874,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 60.188
+          },
+          "60": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 361.188
+          },
+          "120": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 722.363
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 10,
+        "steps": 2,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 32.48406765992097,
+          "topology": 1.0,
+          "pos": [
+            8360.635704117949,
+            -1946.8855102685898,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 60.437
+          },
+          "60": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 361.437
+          },
+          "120": {
+            "lost_boat_s": 240,
+            "met_boat_s": 0,
+            "energy_kj": 722.732
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 3,
+        "steps": 6,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 18.293653632971413,
+          "topology": 1.0,
+          "pos": [
+            11452.039227973479,
+            -288.8878633544158,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 480,
+            "met_boat_s": 0,
+            "energy_kj": 60.62
+          },
+          "60": {
+            "lost_boat_s": 480,
+            "met_boat_s": 0,
+            "energy_kj": 361.74
+          },
+          "120": {
+            "lost_boat_s": 480,
+            "met_boat_s": 0,
+            "energy_kj": 722.915
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 2,
+        "steps": 12,
+        "features": {
+          "energy": 187116.0,
+          "sinr": 8.332379988343847,
+          "topology": 1.0,
+          "pos": [
+            16374.255302246267,
+            -1905.6591248346986,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 361.995
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.17
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3403,
+    "case": "T3",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 6,
+        "action": 10,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 4.986183123637047,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.2
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.2
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 722.435
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 1,
+        "steps": 5,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 10.386310821995249,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 420,
+            "met_boat_s": 0,
+            "energy_kj": 60.6275
+          },
+          "60": {
+            "lost_boat_s": 420,
+            "met_boat_s": 0,
+            "energy_kj": 361.6275
+          },
+          "120": {
+            "lost_boat_s": 420,
+            "met_boat_s": 0,
+            "energy_kj": 722.8625
+          }
+        }
+      },
+      {
+        "uav": 4,
+        "action": 2,
+        "steps": 11,
+        "features": {
+          "energy": 187416.0,
+          "sinr": 7.453076736055721,
+          "topology": 1.0,
+          "pos": [
+            16000.0,
+            0.0,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 362.0115
+          },
+          "120": {
+            "lost_boat_s": 780,
+            "met_boat_s": 0,
+            "energy_kj": 723.2465
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 1,
+        "steps": 12,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 0.9838983624062043,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 361.86
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.116
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3403,
+    "case": "T4",
+    "slot": 89,
+    "options": [
+      {
+        "uav": 6,
+        "action": 6,
+        "steps": 1,
+        "features": {
+          "energy": 143780.0,
+          "sinr": 10.783057048875525,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.7925
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.8255
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 693.5945
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 8,
+        "steps": 1,
+        "features": {
+          "energy": 143471.0,
+          "sinr": 8.242233580396585,
+          "topology": 1.0,
+          "pos": [
+            16412.132034355964,
+            -1929.2893218813454,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.7925
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.8255
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 693.5945
+          }
+        }
+      },
+      {
+        "uav": 3,
+        "action": 1,
+        "steps": 3,
+        "features": {
+          "energy": 143600.0,
+          "sinr": 8.17765824089859,
+          "topology": 1.0,
+          "pos": [
+            12270.710678118654,
+            70.71067811865474,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.7925
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.8255
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 693.5945
+          }
+        }
+      },
+      {
+        "uav": 4,
+        "action": 2,
+        "steps": 3,
+        "features": {
+          "energy": 143120.0,
+          "sinr": 3.4890684198623494,
+          "topology": 1.0,
+          "pos": [
+            16494.97474683058,
+            894.9747468305832,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 60.7925
+          },
+          "60": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 362.8255
+          },
+          "120": {
+            "lost_boat_s": 60,
+            "met_boat_s": 0,
+            "energy_kj": 693.5945
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3403,
+    "case": "T5",
+    "slot": 31,
+    "options": [
+      {
+        "uav": 3,
+        "action": 3,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 15.15009726227707,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.431
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.491
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 722.666
+          }
+        }
+      },
+      {
+        "uav": 6,
+        "action": 4,
+        "steps": 4,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 13.007999477418172,
+          "topology": 1.0,
+          "pos": [
+            12000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.431
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 361.614
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 722.93
+          }
+        }
+      },
+      {
+        "uav": 5,
+        "action": 1,
+        "steps": 11,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 2.282978419294599,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            -2000.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 362.384
+          },
+          "120": {
+            "lost_boat_s": 840,
+            "met_boat_s": 0,
+            "energy_kj": 723.619
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 6,
+        "steps": 16,
+        "features": {
+          "energy": 187425.0,
+          "sinr": 4.559096864654922,
+          "topology": 1.0,
+          "pos": [
+            8000.0,
+            0.0,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 600,
+            "met_boat_s": 0,
+            "energy_kj": 60.605
+          },
+          "60": {
+            "lost_boat_s": 1080,
+            "met_boat_s": 0,
+            "energy_kj": 362.13
+          },
+          "120": {
+            "lost_boat_s": 1080,
+            "met_boat_s": 0,
+            "energy_kj": 723.365
+          }
+        }
+      }
+    ]
+  },
+  {
+    "env": 3403,
+    "case": "T6",
+    "slot": 89,
+    "options": [
+      {
+        "uav": 1,
+        "action": 1,
+        "steps": 4,
+        "features": {
+          "energy": 143780.0,
+          "sinr": 10.324097200068348,
+          "topology": 1.0,
+          "pos": [
+            11727.795625568357,
+            -2073.8398143936874,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.635
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 363.883
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 694.55
+          }
+        }
+      },
+      {
+        "uav": 2,
+        "action": 8,
+        "steps": 4,
+        "features": {
+          "energy": 143480.0,
+          "sinr": 2.043624560497186,
+          "topology": 1.0,
+          "pos": [
+            15921.557082023128,
+            -186.44844102404898,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.635
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 363.883
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 694.55
+          }
+        }
+      },
+      {
+        "uav": 7,
+        "action": 2,
+        "steps": 4,
+        "features": {
+          "energy": 143411.0,
+          "sinr": 8.284296265480013,
+          "topology": 1.0,
+          "pos": [
+            16374.255302246267,
+            -1805.6591248346986,
+            105.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.635
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 364.105
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 695.021
+          }
+        }
+      },
+      {
+        "uav": 6,
+        "action": 1,
+        "steps": 4,
+        "features": {
+          "energy": 143780.0,
+          "sinr": 13.455045899343723,
+          "topology": 1.0,
+          "pos": [
+            11452.039227973479,
+            -288.8878633544158,
+            120.0
+          ]
+        },
+        "forecast": {
+          "10": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 60.635
+          },
+          "60": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 363.841
+          },
+          "120": {
+            "lost_boat_s": 360,
+            "met_boat_s": 0,
+            "energy_kj": 694.517
+          }
+        }
+      }
+    ]
+  }
+]
