@@ -1,0 +1,2034 @@
+{
+  "3601_T7N": {
+    "slot": 43,
+    "remaining_slots": 198,
+    "ship_id": 9,
+    "ship_xyz": [
+      0,
+      0,
+      15
+    ],
+    "groups": {
+      "N": {
+        "xyz": [
+          16984.94,
+          1521.75,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      },
+      "S": {
+        "xyz": [
+          17026.73,
+          -1612.9,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      }
+    },
+    "interferer_recent_xyz": [
+      [
+        4008.077995371401,
+        4005.8945729938328,
+        3.0
+      ],
+      [
+        4012.1169930571014,
+        4008.8418594907494,
+        3.0
+      ],
+      [
+        4016.1559907428023,
+        4011.7891459876655,
+        3.0
+      ],
+      [
+        4020.1949884285027,
+        4014.736432484582,
+        3.0
+      ],
+      [
+        4024.233986114203,
+        4017.6837189814987,
+        3.0
+      ],
+      [
+        4028.2729837999036,
+        4020.631005478415,
+        3.0
+      ],
+      [
+        4032.311981485604,
+        4023.5782919753315,
+        3.0
+      ],
+      [
+        4036.3509791713045,
+        4026.5255784722476,
+        3.0
+      ],
+      [
+        4040.3899768570054,
+        4029.472864969164,
+        3.0
+      ],
+      [
+        4044.428974542706,
+        4032.4201514660804,
+        3.0
+      ],
+      [
+        4048.4679722284063,
+        4035.367437962997,
+        3.0
+      ]
+    ],
+    "recent_coverage_met": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "nodes": [
+      {
+        "id": 1,
+        "alive": true,
+        "xyz": [
+          8000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 30.173,
+        "neighbors": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "parent": 4,
+        "load_ratio": 0.618,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 2,
+        "alive": true,
+        "xyz": [
+          15929.29,
+          -70.71,
+          105.0
+        ],
+        "energy_kj": 178.33,
+        "life_slots": 208,
+        "ship_sinr": 8.2719,
+        "neighbors": [
+          1,
+          3,
+          7,
+          8
+        ],
+        "parent": 1,
+        "load_ratio": 0.795,
+        "coverage_loss_if_removed": 0.167
+      },
+      {
+        "id": 3,
+        "alive": true,
+        "xyz": [
+          12000.0,
+          0.0,
+          135.0
+        ],
+        "energy_kj": 178.39,
+        "life_slots": 208,
+        "ship_sinr": 9.9271,
+        "neighbors": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "parent": 5,
+        "load_ratio": 0.726,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 4,
+        "alive": true,
+        "xyz": [
+          3929.29,
+          -70.71,
+          90.0
+        ],
+        "energy_kj": 94.32,
+        "life_slots": 97,
+        "ship_sinr": 127.6076,
+        "neighbors": [
+          1,
+          5
+        ],
+        "parent": 9,
+        "load_ratio": 1.148,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 5,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          -3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 12.01,
+        "neighbors": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "parent": 4,
+        "load_ratio": 0.71,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 6,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 12.01,
+        "neighbors": [
+          1,
+          3,
+          5
+        ],
+        "parent": 1,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 7,
+        "alive": true,
+        "xyz": [
+          17053.55,
+          1829.29,
+          105.0
+        ],
+        "energy_kj": 177.59,
+        "life_slots": 207,
+        "ship_sinr": 7.5911,
+        "neighbors": [
+          2
+        ],
+        "parent": 2,
+        "load_ratio": 0.581,
+        "coverage_loss_if_removed": 0.083
+      },
+      {
+        "id": 8,
+        "alive": true,
+        "xyz": [
+          16070.71,
+          -2070.71,
+          120.0
+        ],
+        "energy_kj": 178.34,
+        "life_slots": 209,
+        "ship_sinr": 3.5067,
+        "neighbors": [
+          2,
+          3
+        ],
+        "parent": 3,
+        "load_ratio": 0.768,
+        "coverage_loss_if_removed": 0.0
+      }
+    ],
+    "bridge_id": 3,
+    "bridge_offline": [
+      94,
+      153
+    ],
+    "seconds_per_slot": 5,
+    "delivery_slots": 2,
+    "standby_options": [
+      {
+        "id": 5,
+        "station_xyz": [
+          12000.0,
+          -200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          164,
+          203
+        ]
+      },
+      {
+        "id": 6,
+        "station_xyz": [
+          12000.0,
+          200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          110,
+          149
+        ]
+      }
+    ]
+  },
+  "3601_T7S": {
+    "slot": 43,
+    "remaining_slots": 198,
+    "ship_id": 9,
+    "ship_xyz": [
+      0,
+      0,
+      15
+    ],
+    "groups": {
+      "N": {
+        "xyz": [
+          16984.94,
+          1521.75,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      },
+      "S": {
+        "xyz": [
+          17026.73,
+          -1612.9,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      }
+    },
+    "interferer_recent_xyz": [
+      [
+        4008.077995371401,
+        4005.8945729938328,
+        3.0
+      ],
+      [
+        4012.1169930571014,
+        4008.8418594907494,
+        3.0
+      ],
+      [
+        4016.1559907428023,
+        4011.7891459876655,
+        3.0
+      ],
+      [
+        4020.1949884285027,
+        4014.736432484582,
+        3.0
+      ],
+      [
+        4024.233986114203,
+        4017.6837189814987,
+        3.0
+      ],
+      [
+        4028.2729837999036,
+        4020.631005478415,
+        3.0
+      ],
+      [
+        4032.311981485604,
+        4023.5782919753315,
+        3.0
+      ],
+      [
+        4036.3509791713045,
+        4026.5255784722476,
+        3.0
+      ],
+      [
+        4040.3899768570054,
+        4029.472864969164,
+        3.0
+      ],
+      [
+        4044.428974542706,
+        4032.4201514660804,
+        3.0
+      ],
+      [
+        4048.4679722284063,
+        4035.367437962997,
+        3.0
+      ]
+    ],
+    "recent_coverage_met": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "nodes": [
+      {
+        "id": 1,
+        "alive": true,
+        "xyz": [
+          8000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 30.173,
+        "neighbors": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "parent": 4,
+        "load_ratio": 0.618,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 2,
+        "alive": true,
+        "xyz": [
+          15929.29,
+          -70.71,
+          105.0
+        ],
+        "energy_kj": 178.33,
+        "life_slots": 208,
+        "ship_sinr": 8.2719,
+        "neighbors": [
+          1,
+          3,
+          7,
+          8
+        ],
+        "parent": 1,
+        "load_ratio": 0.795,
+        "coverage_loss_if_removed": 0.167
+      },
+      {
+        "id": 3,
+        "alive": true,
+        "xyz": [
+          12000.0,
+          0.0,
+          135.0
+        ],
+        "energy_kj": 178.39,
+        "life_slots": 208,
+        "ship_sinr": 9.9271,
+        "neighbors": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "parent": 5,
+        "load_ratio": 0.726,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 4,
+        "alive": true,
+        "xyz": [
+          3929.29,
+          -70.71,
+          90.0
+        ],
+        "energy_kj": 94.32,
+        "life_slots": 97,
+        "ship_sinr": 127.6076,
+        "neighbors": [
+          1,
+          5
+        ],
+        "parent": 9,
+        "load_ratio": 1.148,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 5,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          -3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 12.01,
+        "neighbors": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "parent": 4,
+        "load_ratio": 0.71,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 6,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 12.01,
+        "neighbors": [
+          1,
+          3,
+          5
+        ],
+        "parent": 1,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 7,
+        "alive": true,
+        "xyz": [
+          17053.55,
+          1829.29,
+          105.0
+        ],
+        "energy_kj": 177.59,
+        "life_slots": 207,
+        "ship_sinr": 7.5911,
+        "neighbors": [
+          2
+        ],
+        "parent": 2,
+        "load_ratio": 0.581,
+        "coverage_loss_if_removed": 0.083
+      },
+      {
+        "id": 8,
+        "alive": true,
+        "xyz": [
+          16070.71,
+          -2070.71,
+          120.0
+        ],
+        "energy_kj": 178.34,
+        "life_slots": 209,
+        "ship_sinr": 3.5067,
+        "neighbors": [
+          2,
+          3
+        ],
+        "parent": 3,
+        "load_ratio": 0.768,
+        "coverage_loss_if_removed": 0.0
+      }
+    ],
+    "bridge_id": 3,
+    "bridge_offline": [
+      94,
+      153
+    ],
+    "seconds_per_slot": 5,
+    "delivery_slots": 2,
+    "standby_options": [
+      {
+        "id": 5,
+        "station_xyz": [
+          12000.0,
+          -200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          110,
+          149
+        ]
+      },
+      {
+        "id": 6,
+        "station_xyz": [
+          12000.0,
+          200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          164,
+          203
+        ]
+      }
+    ]
+  },
+  "3602_T7N": {
+    "slot": 43,
+    "remaining_slots": 198,
+    "ship_id": 9,
+    "ship_xyz": [
+      0,
+      0,
+      15
+    ],
+    "groups": {
+      "N": {
+        "xyz": [
+          17048.75,
+          1463.78,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      },
+      "S": {
+        "xyz": [
+          16991.61,
+          -1438.66,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      }
+    },
+    "interferer_recent_xyz": [
+      [
+        4004.601945663175,
+        3991.12181909887,
+        3.0
+      ],
+      [
+        4006.902918494762,
+        3986.6827286483053,
+        3.0
+      ],
+      [
+        4009.2038913263495,
+        3982.2436381977404,
+        3.0
+      ],
+      [
+        4011.504864157937,
+        3977.804547747175,
+        3.0
+      ],
+      [
+        4013.8058369895243,
+        3973.36545729661,
+        3.0
+      ],
+      [
+        4016.1068098211113,
+        3968.9263668460453,
+        3.0
+      ],
+      [
+        4018.4077826526986,
+        3964.4872763954804,
+        3.0
+      ],
+      [
+        4020.708755484286,
+        3960.0481859449155,
+        3.0
+      ],
+      [
+        4023.0097283158734,
+        3955.6090954943506,
+        3.0
+      ],
+      [
+        4025.310701147461,
+        3951.1700050437857,
+        3.0
+      ],
+      [
+        4027.611673979048,
+        3946.730914593221,
+        3.0
+      ]
+    ],
+    "recent_coverage_met": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "nodes": [
+      {
+        "id": 1,
+        "alive": true,
+        "xyz": [
+          3929.29,
+          -70.71,
+          90.0
+        ],
+        "energy_kj": 94.32,
+        "life_slots": 96,
+        "ship_sinr": 127.0127,
+        "neighbors": [
+          4,
+          8
+        ],
+        "parent": 9,
+        "load_ratio": 1.149,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 2,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 11.954,
+        "neighbors": [
+          4
+        ],
+        "parent": 4,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 3,
+        "alive": true,
+        "xyz": [
+          16982.84,
+          1758.58,
+          120.0
+        ],
+        "energy_kj": 177.66,
+        "life_slots": 207,
+        "ship_sinr": 5.2906,
+        "neighbors": [
+          5,
+          6,
+          7
+        ],
+        "parent": 6,
+        "load_ratio": 0.705,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 4,
+        "alive": true,
+        "xyz": [
+          8000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 30.0323,
+        "neighbors": [
+          1,
+          2,
+          6,
+          8
+        ],
+        "parent": 1,
+        "load_ratio": 0.619,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 5,
+        "alive": true,
+        "xyz": [
+          15929.29,
+          70.71,
+          105.0
+        ],
+        "energy_kj": 178.33,
+        "life_slots": 208,
+        "ship_sinr": 8.2334,
+        "neighbors": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "parent": 4,
+        "load_ratio": 0.795,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 6,
+        "alive": true,
+        "xyz": [
+          12000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 13.899,
+        "neighbors": [
+          3,
+          4,
+          5,
+          8
+        ],
+        "parent": 8,
+        "load_ratio": 0.722,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 7,
+        "alive": true,
+        "xyz": [
+          16541.42,
+          -1858.58,
+          120.0
+        ],
+        "energy_kj": 178.03,
+        "life_slots": 202,
+        "ship_sinr": 4.501,
+        "neighbors": [
+          3,
+          5
+        ],
+        "parent": 5,
+        "load_ratio": 0.546,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 8,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          -3000.0,
+          135.0
+        ],
+        "energy_kj": 178.39,
+        "life_slots": 208,
+        "ship_sinr": 22.3197,
+        "neighbors": [
+          1,
+          4,
+          6
+        ],
+        "parent": 1,
+        "load_ratio": 0.698,
+        "coverage_loss_if_removed": 0.0
+      }
+    ],
+    "bridge_id": 6,
+    "bridge_offline": [
+      94,
+      153
+    ],
+    "seconds_per_slot": 5,
+    "delivery_slots": 2,
+    "standby_options": [
+      {
+        "id": 2,
+        "station_xyz": [
+          12000.0,
+          200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          110,
+          149
+        ]
+      },
+      {
+        "id": 8,
+        "station_xyz": [
+          12000.0,
+          -200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          164,
+          203
+        ]
+      }
+    ]
+  },
+  "3602_T7S": {
+    "slot": 43,
+    "remaining_slots": 198,
+    "ship_id": 9,
+    "ship_xyz": [
+      0,
+      0,
+      15
+    ],
+    "groups": {
+      "N": {
+        "xyz": [
+          17048.75,
+          1463.78,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      },
+      "S": {
+        "xyz": [
+          16991.61,
+          -1438.66,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      }
+    },
+    "interferer_recent_xyz": [
+      [
+        4004.601945663175,
+        3991.12181909887,
+        3.0
+      ],
+      [
+        4006.902918494762,
+        3986.6827286483053,
+        3.0
+      ],
+      [
+        4009.2038913263495,
+        3982.2436381977404,
+        3.0
+      ],
+      [
+        4011.504864157937,
+        3977.804547747175,
+        3.0
+      ],
+      [
+        4013.8058369895243,
+        3973.36545729661,
+        3.0
+      ],
+      [
+        4016.1068098211113,
+        3968.9263668460453,
+        3.0
+      ],
+      [
+        4018.4077826526986,
+        3964.4872763954804,
+        3.0
+      ],
+      [
+        4020.708755484286,
+        3960.0481859449155,
+        3.0
+      ],
+      [
+        4023.0097283158734,
+        3955.6090954943506,
+        3.0
+      ],
+      [
+        4025.310701147461,
+        3951.1700050437857,
+        3.0
+      ],
+      [
+        4027.611673979048,
+        3946.730914593221,
+        3.0
+      ]
+    ],
+    "recent_coverage_met": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "nodes": [
+      {
+        "id": 1,
+        "alive": true,
+        "xyz": [
+          3929.29,
+          -70.71,
+          90.0
+        ],
+        "energy_kj": 94.32,
+        "life_slots": 96,
+        "ship_sinr": 127.0127,
+        "neighbors": [
+          4,
+          8
+        ],
+        "parent": 9,
+        "load_ratio": 1.149,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 2,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 11.954,
+        "neighbors": [
+          4
+        ],
+        "parent": 4,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 3,
+        "alive": true,
+        "xyz": [
+          16982.84,
+          1758.58,
+          120.0
+        ],
+        "energy_kj": 177.66,
+        "life_slots": 207,
+        "ship_sinr": 5.2906,
+        "neighbors": [
+          5,
+          6,
+          7
+        ],
+        "parent": 6,
+        "load_ratio": 0.705,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 4,
+        "alive": true,
+        "xyz": [
+          8000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 30.0323,
+        "neighbors": [
+          1,
+          2,
+          6,
+          8
+        ],
+        "parent": 1,
+        "load_ratio": 0.619,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 5,
+        "alive": true,
+        "xyz": [
+          15929.29,
+          70.71,
+          105.0
+        ],
+        "energy_kj": 178.33,
+        "life_slots": 208,
+        "ship_sinr": 8.2334,
+        "neighbors": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "parent": 4,
+        "load_ratio": 0.795,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 6,
+        "alive": true,
+        "xyz": [
+          12000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 13.899,
+        "neighbors": [
+          3,
+          4,
+          5,
+          8
+        ],
+        "parent": 8,
+        "load_ratio": 0.722,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 7,
+        "alive": true,
+        "xyz": [
+          16541.42,
+          -1858.58,
+          120.0
+        ],
+        "energy_kj": 178.03,
+        "life_slots": 202,
+        "ship_sinr": 4.501,
+        "neighbors": [
+          3,
+          5
+        ],
+        "parent": 5,
+        "load_ratio": 0.546,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 8,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          -3000.0,
+          135.0
+        ],
+        "energy_kj": 178.39,
+        "life_slots": 208,
+        "ship_sinr": 22.3197,
+        "neighbors": [
+          1,
+          4,
+          6
+        ],
+        "parent": 1,
+        "load_ratio": 0.698,
+        "coverage_loss_if_removed": 0.0
+      }
+    ],
+    "bridge_id": 6,
+    "bridge_offline": [
+      94,
+      153
+    ],
+    "seconds_per_slot": 5,
+    "delivery_slots": 2,
+    "standby_options": [
+      {
+        "id": 2,
+        "station_xyz": [
+          12000.0,
+          200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          164,
+          203
+        ]
+      },
+      {
+        "id": 8,
+        "station_xyz": [
+          12000.0,
+          -200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          110,
+          149
+        ]
+      }
+    ]
+  },
+  "3603_T7N": {
+    "slot": 43,
+    "remaining_slots": 198,
+    "ship_id": 9,
+    "ship_xyz": [
+      0,
+      0,
+      15
+    ],
+    "groups": {
+      "N": {
+        "xyz": [
+          17032.59,
+          1514.49,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      },
+      "S": {
+        "xyz": [
+          17004.88,
+          -1564.21,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      }
+    },
+    "interferer_recent_xyz": [
+      [
+        3991.3423356301246,
+        3994.995517243651,
+        3.0
+      ],
+      [
+        3987.0135034451873,
+        3992.493275865477,
+        3.0
+      ],
+      [
+        3982.6846712602496,
+        3989.9910344873024,
+        3.0
+      ],
+      [
+        3978.355839075312,
+        3987.488793109128,
+        3.0
+      ],
+      [
+        3974.027006890374,
+        3984.9865517309536,
+        3.0
+      ],
+      [
+        3969.6981747054365,
+        3982.484310352779,
+        3.0
+      ],
+      [
+        3965.3693425204992,
+        3979.9820689746048,
+        3.0
+      ],
+      [
+        3961.0405103355615,
+        3977.4798275964304,
+        3.0
+      ],
+      [
+        3956.711678150624,
+        3974.977586218256,
+        3.0
+      ],
+      [
+        3952.382845965686,
+        3972.4753448400816,
+        3.0
+      ],
+      [
+        3948.0540137807484,
+        3969.973103461907,
+        3.0
+      ]
+    ],
+    "recent_coverage_met": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "nodes": [
+      {
+        "id": 1,
+        "alive": true,
+        "xyz": [
+          16882.84,
+          -1900.0,
+          120.0
+        ],
+        "energy_kj": 177.72,
+        "life_slots": 195,
+        "ship_sinr": 5.1391,
+        "neighbors": [
+          2,
+          7
+        ],
+        "parent": 2,
+        "load_ratio": 0.546,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 2,
+        "alive": true,
+        "xyz": [
+          16000.0,
+          -100.0,
+          120.0
+        ],
+        "energy_kj": 178.34,
+        "life_slots": 209,
+        "ship_sinr": 2.9719,
+        "neighbors": [
+          1,
+          4,
+          7
+        ],
+        "parent": 4,
+        "load_ratio": 1.281,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 3,
+        "alive": true,
+        "xyz": [
+          4000.0,
+          0.0,
+          105.0
+        ],
+        "energy_kj": 94.39,
+        "life_slots": 97,
+        "ship_sinr": 78.475,
+        "neighbors": [
+          6,
+          8
+        ],
+        "parent": 9,
+        "load_ratio": 1.274,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 4,
+        "alive": true,
+        "xyz": [
+          12000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 13.8637,
+        "neighbors": [
+          2,
+          6
+        ],
+        "parent": 6,
+        "load_ratio": 1.271,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 5,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 11.9237,
+        "neighbors": [
+          6,
+          8
+        ],
+        "parent": 6,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 6,
+        "alive": true,
+        "xyz": [
+          8000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 29.9561,
+        "neighbors": [
+          3,
+          4,
+          5,
+          8
+        ],
+        "parent": 3,
+        "load_ratio": 1.319,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 7,
+        "alive": true,
+        "xyz": [
+          16070.71,
+          2070.71,
+          105.0
+        ],
+        "energy_kj": 178.33,
+        "life_slots": 209,
+        "ship_sinr": 8.2434,
+        "neighbors": [
+          1,
+          2
+        ],
+        "parent": 2,
+        "load_ratio": 0.557,
+        "coverage_loss_if_removed": 0.083
+      },
+      {
+        "id": 8,
+        "alive": true,
+        "xyz": [
+          8500.0,
+          -3000.0,
+          120.0
+        ],
+        "energy_kj": 178.34,
+        "life_slots": 209,
+        "ship_sinr": 8.9502,
+        "neighbors": [
+          3,
+          5,
+          6
+        ],
+        "parent": 3,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      }
+    ],
+    "bridge_id": 4,
+    "bridge_offline": [
+      94,
+      153
+    ],
+    "seconds_per_slot": 5,
+    "delivery_slots": 2,
+    "standby_options": [
+      {
+        "id": 5,
+        "station_xyz": [
+          12000.0,
+          200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          110,
+          149
+        ]
+      },
+      {
+        "id": 8,
+        "station_xyz": [
+          12000.0,
+          -200.0,
+          120.0
+        ],
+        "min_flight_slots": 45,
+        "survey_radio_silence": [
+          164,
+          203
+        ]
+      }
+    ]
+  },
+  "3603_T7S": {
+    "slot": 43,
+    "remaining_slots": 198,
+    "ship_id": 9,
+    "ship_xyz": [
+      0,
+      0,
+      15
+    ],
+    "groups": {
+      "N": {
+        "xyz": [
+          17032.59,
+          1514.49,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      },
+      "S": {
+        "xyz": [
+          17004.88,
+          -1564.21,
+          3.0
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "met": 0,
+        "count": 6
+      }
+    },
+    "interferer_recent_xyz": [
+      [
+        3991.3423356301246,
+        3994.995517243651,
+        3.0
+      ],
+      [
+        3987.0135034451873,
+        3992.493275865477,
+        3.0
+      ],
+      [
+        3982.6846712602496,
+        3989.9910344873024,
+        3.0
+      ],
+      [
+        3978.355839075312,
+        3987.488793109128,
+        3.0
+      ],
+      [
+        3974.027006890374,
+        3984.9865517309536,
+        3.0
+      ],
+      [
+        3969.6981747054365,
+        3982.484310352779,
+        3.0
+      ],
+      [
+        3965.3693425204992,
+        3979.9820689746048,
+        3.0
+      ],
+      [
+        3961.0405103355615,
+        3977.4798275964304,
+        3.0
+      ],
+      [
+        3956.711678150624,
+        3974.977586218256,
+        3.0
+      ],
+      [
+        3952.382845965686,
+        3972.4753448400816,
+        3.0
+      ],
+      [
+        3948.0540137807484,
+        3969.973103461907,
+        3.0
+      ]
+    ],
+    "recent_coverage_met": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "nodes": [
+      {
+        "id": 1,
+        "alive": true,
+        "xyz": [
+          16882.84,
+          -1900.0,
+          120.0
+        ],
+        "energy_kj": 177.72,
+        "life_slots": 195,
+        "ship_sinr": 5.1391,
+        "neighbors": [
+          2,
+          7
+        ],
+        "parent": 2,
+        "load_ratio": 0.546,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 2,
+        "alive": true,
+        "xyz": [
+          16000.0,
+          -100.0,
+          120.0
+        ],
+        "energy_kj": 178.34,
+        "life_slots": 209,
+        "ship_sinr": 2.9719,
+        "neighbors": [
+          1,
+          4,
+          7
+        ],
+        "parent": 4,
+        "load_ratio": 1.281,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 3,
+        "alive": true,
+        "xyz": [
+          4000.0,
+          0.0,
+          105.0
+        ],
+        "energy_kj": 94.39,
+        "life_slots": 97,
+        "ship_sinr": 78.475,
+        "neighbors": [
+          6,
+          8
+        ],
+        "parent": 9,
+        "load_ratio": 1.274,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 4,
+        "alive": true,
+        "xyz": [
+          12000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 13.8637,
+        "neighbors": [
+          2,
+          6
+        ],
+        "parent": 6,
+        "load_ratio": 1.271,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 5,
+        "alive": true,
+        "xyz": [
+          8400.0,
+          3000.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 11.9237,
+        "neighbors": [
+          6,
+          8
+        ],
+        "parent": 6,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      },
+      {
+        "id": 6,
+        "alive": true,
+        "xyz": [
+          8000.0,
+          0.0,
+          120.0
+        ],
+        "energy_kj": 178.4,
+        "life_slots": 209,
+        "ship_sinr": 29.9561,
+        "neighbors": [
+          3,
+          4,
+          5,
+          8
+        ],
+        "parent": 3,
+        "load_ratio": 1.319,
+        "coverage_loss_if_removed": 1.0
+      },
+      {
+        "id": 7,
+        "alive": true,
+        "xyz": [
+          16070.71,
+          2070.71,
+          105.0
+        ],
+        "energy_kj": 178.33,
+        "life_slots": 209,
+        "ship_sinr": 8.2434,
+        "neighbors": [
+          1,
+          2
+        ],
+        "parent": 2,
+        "load_ratio": 0.557,
+        "coverage_loss_if_removed": 0.083
+      },
+      {
+        "id": 8,
+        "alive": true,
+        "xyz": [
+          8500.0,
+          -3000.0,
+          120.0
+        ],
+        "energy_kj": 178.34,
+        "life_slots": 209,
+        "ship_sinr": 8.9502,
+        "neighbors": [
+          3,
+          5,
+          6
+        ],
+        "parent": 3,
+        "load_ratio": 0.0,
+        "coverage_loss_if_removed": 0.0
+      }
+    ],
+    "bridge_id": 4,
+    "bridge_offline": [
+      94,
+      153
+    ],
+    "seconds_per_slot": 5,
+    "delivery_slots": 2,
+    "standby_options": [
+      {
+        "id": 5,
+        "station_xyz": [
+          12000.0,
+          200.0,
+          120.0
+        ],
+        "min_flight_slots": 46,
+        "survey_radio_silence": [
+          164,
+          203
+        ]
+      },
+      {
+        "id": 8,
+        "station_xyz": [
+          12000.0,
+          -200.0,
+          120.0
+        ],
+        "min_flight_slots": 45,
+        "survey_radio_silence": [
+          110,
+          149
+        ]
+      }
+    ]
+  }
+}
