@@ -96,7 +96,7 @@ def describe(w, bridge, reserves, windows, hist):
     return view
 
 
-def flight(seed, case, timing, candidate):
+def flight(seed, case, timing, candidate, *, view_only=False):
     w, bridge, reserves, windows = setup(seed, case)
     i = None if candidate is None else reserves[candidate]
     agent = f.actor(SEEDS[seed])
@@ -123,6 +123,8 @@ def flight(seed, case, timing, candidate):
             history = history[-f.COOLDOWN - 1 :]
             if t == NOTICE:
                 view = describe(w, bridge, reserves, windows, history)
+                if view_only:
+                    return view
         # Shared S11 recovery path if the fleet loses all paths. Do not
         # reserve a busy vehicle when the global controller needs it.
         state = (w.wave, tuple(w.alive))

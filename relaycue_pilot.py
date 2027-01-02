@@ -60,10 +60,10 @@ def parse(raw, v):
     return []
 
 
-def jobs(views):
+def jobs(views, seeds=None):
     # Two observed schedules per seed and one identical masked view shared
     # across the pair. Rotate call order without observing scores.
-    for i, seed in enumerate(scene.SEEDS):
+    for i, seed in enumerate(scene.SEEDS if seeds is None else seeds):
         a, b = [f"{seed}_{c}" for c in scene.CASES]
         if i % 2:
             a, b = b, a
@@ -116,9 +116,9 @@ def ask(a, folder, name, v):
     return meta["status"]
 
 
-def responses(a, folder, views):
+def responses(a, folder, views, seeds=None):
     found = {}
-    for name, v in jobs(views):
+    for name, v in jobs(views, seeds):
         file = folder / (name + ".json")
         lock = file.with_suffix(".reserved")
         if not lock.exists() and not file.exists():
@@ -154,13 +154,17 @@ def responses(a, folder, views):
     return found
 
 
-def read_branches(path):
+def read_branches(path, seeds=None):
     with path.open(encoding="utf-8-sig", newline="") as h:
         rows = list(csv.DictReader(h))
     data = {
         (r["env"] + "_" + r["case"], r["timing"], int(r["standby"])): r for r in rows
     }
-    if len(rows) != len(data) or len(rows) != len(scene.SEEDS) * len(scene.CASES) * 8:
+    if (
+        len(rows) != len(data)
+        or len(rows)
+        != len(scene.SEEDS if seeds is None else seeds) * len(scene.CASES) * 8
+    ):
         raise ValueError("分支不完整或重复")
     for row in rows:
         lost, met = int(row["lost_boat_s"]), int(row["met_boat_s"])
@@ -174,7 +178,7 @@ def read_branches(path):
     return data
 
 
-def report(out, views, records, live, data):
+def report(out, views, records, live, data, seeds=None):
     # Scoring only: no rollout results are sent in the model prompt.
     scores = []
     paired = []
@@ -249,7 +253,7 @@ def report(out, views, records, live, data):
                 )
             )
     switches = []
-    for seed in scene.SEEDS:
+    for seed in scene.SEEDS if seeds is None else seeds:
         first, second = (f"{seed}_{c}" for c in scene.CASES)
         masked = f"{seed}_masked"
         if not all(k in records for k in (first, second, masked)):
