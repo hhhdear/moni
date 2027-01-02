@@ -1,0 +1,9 @@
+{
+  "live": true,
+  "model": "GLM-5.3-Flash",
+  "max_tokens": 4096,
+  "timeout": 120,
+  "deadline": 10,
+  "plan": "6d0b5a04429cfd1a89a59a6f53c51b5785d7d45ae70022ae4e7d36986068b95f",
+  "branches": "2edfe36348ad908f8fc0ca14ed8851fd78a352a3889bd72bc5093c4ded86e96c"
+}

@@ -1,0 +1,10 @@
+{
+  "live": true,
+  "attempts": 9,
+  "timely": 9,
+  "unknown": 0,
+  "known_tokens": 13574,
+  "known_usage": 9,
+  "paired_scenarios": 6,
+  "complete": true
+}
